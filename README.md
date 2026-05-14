@@ -1,76 +1,70 @@
-<!-- SeleniumBase Docs -->
-
+<!-- SeleniumBase 文档 -->
 <meta property="og:site_name" content="SeleniumBase">
-<meta property="og:title" content="SeleniumBase: Python Web Automation and E2E Testing" />
-<meta property="og:description" content="Fast, easy, and reliable Web/UI testing with Python." />
+<meta property="og:title" content="SeleniumBase: Python Web 自动化与端到端测试" />
+<meta property="og:description" content="使用 Python 进行快速、简单、可靠的 Web/UI 测试。" />
 <meta property="og:keywords" content="Python, pytest, selenium, webdriver, testing, automation, seleniumbase, framework, dashboard, recorder, reports, screenshots">
 <meta property="og:image" content="https://seleniumbase.github.io/cdn/img/mac_sb_logo_5b.png" />
 <link rel="icon" href="https://seleniumbase.github.io/img/logo7.png" />
-
 <h1>SeleniumBase</h1>
-
 <p align="center"><a href="https://github.com/seleniumbase/SeleniumBase/"><img src="https://seleniumbase.github.io/cdn/img/nice_logo_8t.png" alt="SeleniumBase" width="424" /></a></p>
-
-<p align="center" class="hero__title"><b>All-in-one Browser Automation Framework:<br />Web Crawling / Testing / Scraping / Stealth</b></p>
+<p align="center" class="hero__title"><b>一站式浏览器自动化框架：<br />网页爬取 / 测试 / 抓取 / 反检测</b></p>
 
 <p align="center"><a href="https://pypi.python.org/pypi/seleniumbase" target="_blank"><img src="https://img.shields.io/pypi/v/seleniumbase.svg?color=3399EE" alt="PyPI version" /></a> <a href="https://github.com/seleniumbase/SeleniumBase/actions" target="_blank"><img src="https://github.com/seleniumbase/SeleniumBase/workflows/CI%20build/badge.svg" alt="SeleniumBase GitHub Actions" /></a> <a href="https://seleniumbase.io"><img src="https://img.shields.io/badge/docs-seleniumbase.io-11BBAA.svg" alt="SeleniumBase Docs" /></a> <a href="https://pepy.tech/projects/seleniumbase?timeRange=threeMonths&category=version&includeCIDownloads=true&granularity=daily&viewType=line&versions=*" target="_blank"><img src="https://static.pepy.tech/badge/seleniumbase" alt="SeleniumBase PyPI downloads" /></a> <a href="https://discord.gg/EdhQTn3EyE" target="_blank"><img src="https://img.shields.io/discord/727927627830001734?color=7289DA&label=Discord&logo=discord&logoColor=white"/></a></p>
 <p align="center"></p>
 
 <p align="center">
-<a href="#python_installation">🚀 Start</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/features_list.md">🏰 Features</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/customizing_test_runs.md">🎛️ Options</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/ReadMe.md">📚 Examples</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/seleniumbase/console_scripts/ReadMe.md">🪄 Scripts</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/mobile_testing.md">📱 Mobile</a>
+<a href="#python_installation">🚀 开始</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/features_list.md">🏰 功能特性</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/customizing_test_runs.md">🎛️ 选项</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/ReadMe.md">📚 示例</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/seleniumbase/console_scripts/ReadMe.md">🪄 脚本</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/mobile_testing.md">📱 移动端</a>
 <br />
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/method_summary.md">📘 The API</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/syntax_formats.md"> 🔠 SyntaxFormats</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/recorder_mode.md">🔴 Recorder</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/example_logs/ReadMe.md">📊 Dashboard</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/locale_codes.md">🗾 Locale</a>
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/method_summary.md">📘 API</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/syntax_formats.md"> 🔠 语法格式</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/recorder_mode.md">🔴 录制器</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/example_logs/ReadMe.md">📊 仪表盘</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/locale_codes.md">🗾 语言区域</a>
 <br />
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/commander.md">🎖️ GUI</a> |
-<a href="https://seleniumbase.io/demo_page">📰 TestPage</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/uc_mode.md">👤 UC Mode</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/ReadMe.md">🐙 CDP Mode</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/chart_maker/ReadMe.md">📶 Charts</a>  |
-<a href="https://seleniumbase.io/devices/?url=seleniumbase.com">🖥️ Farm</a>
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/commander.md">🎖️ 图形界面</a> |
+<a href="https://seleniumbase.io/demo_page">📰 测试页面</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/uc_mode.md">👤 UC 模式</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/ReadMe.md">🐙 CDP 模式</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/chart_maker/ReadMe.md">📶 图表</a>  |
+<a href="https://seleniumbase.io/devices/?url=seleniumbase.com">🖥️ 设备农场</a>
 <br />
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/how_it_works.md">👁️ How</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/tree/master/examples/migration/raw_selenium">🚝 Migration</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/playwright/ReadMe.md">🎭 Stealthy Playwright</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/how_it_works.md">👁️ 工作原理</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/tree/master/examples/migration/raw_selenium">🚝 迁移</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/playwright/ReadMe.md">🎭 隐身 Playwright</a> |
 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/master_qa/ReadMe.md">🛂 MasterQA</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/tour_examples/ReadMe.md">🚎 Tours</a>
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/tour_examples/ReadMe.md">🚎 引导教程</a>
 <br />
 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/integrations/github/workflows/ReadMe.md">🤖 CI/CD</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/js_package_manager.md">❇️ JSMgr</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/translations.md">🌏 Translator</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/presenter/ReadMe.md">🎞️ Presenter</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/visual_testing/ReadMe.md">🖼️ Visual</a> |
-<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/case_plans.md">🗂️ CPlans</a>
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/js_package_manager.md">❇️ JS 管理器</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/translations.md">🌏 翻译器</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/presenter/ReadMe.md">🎞️ 演示器</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/visual_testing/ReadMe.md">🖼️ 视觉测试</a> |
+<a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/case_plans.md">🗂️ 用例计划</a>
 <br />
 </p>
 
-📊 <a href="https://github.com/seleniumbase/SeleniumBase/"><b translate="no">SeleniumBase</b></a> is a complete framework for browser automation and testing with Python and <a href="https://docs.pytest.org/en/latest/how-to/usage.html">pytest</a>. Includes stealth options and other advanced features.
+📊 <a href="https://github.com/seleniumbase/SeleniumBase/"><b translate="no">SeleniumBase</b></a> 是基于 Python 与 <a href="https://docs.pytest.org/en/latest/how-to/usage.html">pytest</a> 的完整浏览器自动化与测试框架，包含反检测（Stealth）选项与其它高级特性。
 
-🐙 Stealth modes: <a translate="no" href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/uc_mode.md">UC Mode</a> and <a translate="no" href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/ReadMe.md"><b>CDP Mode</b></a> can bypass bot-detection, handle CAPTCHAs, and call methods from the <a href="https://chromedevtools.github.io/devtools-protocol/" translate="no">Chrome Devtools Protocol</a>. CDP Mode includes <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/playwright/ReadMe.md"><b><span translate="no">Stealthy Playwright Mode</span></b></a>, which makes Playwright stealthy.
+🐙 反检测模式：<a translate="no" href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/uc_mode.md">UC 模式</a> 与 <a translate="no" href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/ReadMe.md"><b>CDP 模式</b></a> 可绕过机器人检测、处理验证码（CAPTCHA），并调用 <a href="https://chromedevtools.github.io/devtools-protocol/" translate="no">Chrome Devtools Protocol</a> 中的方法。CDP 模式包含 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/playwright/ReadMe.md"><b><span translate="no">Stealthy Playwright Mode</span></b></a>，可让 Playwright 具备隐身能力。
 
-📚 The [SeleniumBase/examples/](https://github.com/seleniumbase/SeleniumBase/tree/master/examples) folder includes over 100 ready-to-run examples. Examples that start with `test_` or end with `_test.py`/`_tests.py` are specifically designed to run with `pytest`. Other examples run directly with raw `python` (those files generally start with `raw_` to avoid confusion).
-
-🥷 Stealthy examples are located in [SeleniumBase/examples/cdp_mode/](https://github.com/seleniumbase/SeleniumBase/tree/master/examples/cdp_mode).
+🥷 反检测相关的示例位于 [SeleniumBase/examples/cdp_mode/](https://github.com/seleniumbase/SeleniumBase/tree/master/examples/cdp_mode)。
 
 --------
 
-<h3 align="left">⚙️ Stealthy architecture flowchart:</h3>
+<h3 align="left">⚙️ 反检测架构流程图：</h3>
 
-<img src="https://seleniumbase.github.io/other/sb_stealth.png" width="596" alt="Stealthy architecture flowchart" />
+<img src="https://seleniumbase.github.io/other/sb_stealth.png" width="596" alt="反检测架构流程图" />
 
-(For maximum stealth, use <a translate="no" href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/ReadMe.md">CDP Mode</a>, which includes <a translate="no" href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/playwright/ReadMe.md">Stealthy Playwright Mode</a>)
+（如需获得最强反检测能力，请使用 <a translate="no" href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/ReadMe.md">CDP 模式</a>，其中包含 <a translate="no" href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/playwright/ReadMe.md">Stealthy Playwright 模式</a>）
 
 --------
 
-<p align="left">📗 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/raw_cdp_yc_news.py" target="_blank">This example</a> scrapes Hacker News listings with <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/ReadMe.md#-pure-cdp-mode-sb_cdp">Pure CDP Mode</a>:
+<p align="left">📗 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/raw_cdp_yc_news.py" target="_blank">这个示例</a> 使用 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/ReadMe.md#-pure-cdp-mode-sb_cdp">纯 CDP 模式</a> 抓取 Hacker News 的列表：
 
 ```python
 from seleniumbase import sb_cdp
@@ -85,7 +79,7 @@ sb.driver.stop()
 
 --------
 
-<p align="left">📗 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/raw_google.py" target="_blank">This example</a> saves Google Search results with UC + CDP Mode:<br />(Results are saved as PDF, HTML, and PNG files)</p>
+<p align="left">📗 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/raw_google.py" target="_blank">这个示例</a> 使用 UC + CDP 模式保存 Google 搜索结果：<br />（结果以 PDF、HTML 与 PNG 文件形式保存）</p>
 
 ```python
 from seleniumbase import SB
@@ -96,17 +90,17 @@ with SB(uc=True, test=True) as sb:
     sb.click_if_visible('button:contains("Accept all")')
     sb.type('[name="q"]', "SeleniumBase GitHub page")
     sb.click('[value="Google Search"]')
-    sb.sleep(4)  # The "AI Overview" sometimes loads
+    sb.sleep(4)  # AI 摘要有时会加载
     print(sb.get_page_title())
     sb.save_as_pdf_to_logs()
     sb.save_page_source_to_logs()
     sb.save_screenshot_to_logs()
-    print("Logs have been saved to: ./latest_logs/")
+    print("日志已保存到: ./latest_logs/")
 ```
 
 --------
 
-<p align="left">📗 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/raw_gitlab.py" target="_blank">This example</a> bypasses Cloudflare's challenge page with UC + CDP Mode:
+<p align="left">📗 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/raw_gitlab.py" target="_blank">这个示例</a> 使用 UC + CDP 模式绕过 Cloudflare 的人机验证页：
 
 ```python
 from seleniumbase import SB
@@ -116,19 +110,19 @@ with SB(uc=True, test=True, locale="en") as sb:
     sb.activate_cdp_mode(url)
     sb.sleep(2)
     sb.solve_captcha()
-    # (The rest is for testing and demo purposes)
+    # （以下为测试与演示用途）
     sb.assert_text("Username", '[for="user_login"]', timeout=3)
     sb.assert_element('label[for="user_login"]')
     sb.highlight('button:contains("Sign in")')
     sb.highlight('h1:contains("GitLab")')
-    sb.post_message("SeleniumBase wasn't detected", duration=4)
+    sb.post_message("SeleniumBase 未被检测到", duration=4)
 ```
 
 <img src="https://seleniumbase.github.io/other/cf_sec.jpg" alt="SeleniumBase" width="344"> <img src="https://seleniumbase.github.io/other/gitlab_bypass.png" alt="SeleniumBase" width="298">
 
 ----
 
-<p align="left">📗 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/raw_cdp_gitlab.py" target="_blank">This example</a> handles a CAPTCHA page with Pure CDP Mode:
+<p align="left">📗 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/raw_cdp_gitlab.py" target="_blank">这个示例</a> 使用纯 CDP 模式处理验证码页面：
 
 ```python
 from seleniumbase import sb_cdp
@@ -144,11 +138,11 @@ sb.driver.stop()
 
 --------
 
-<p align="left">📗 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/test_get_swag.py" target="_blank">This example</a> tests an e-commerce site with <code>pytest</code>:
+<p align="left">📗 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/test_get_swag.py" target="_blank">这个示例</a> 使用 <code>pytest</code> 测试一个电商网站：
 
 ```python
 from seleniumbase import BaseCase
-BaseCase.main(__name__, __file__)  # Call pytest
+BaseCase.main(__name__, __file__)  # 调用 pytest
 
 class MyTestClass(BaseCase):
     def test_swag_labs(self):
@@ -174,7 +168,7 @@ class MyTestClass(BaseCase):
 
 --------
 
-<p align="left">📗 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/test_coffee_cart.py" target="_blank">This example</a> tests another e-commerce site with <code>pytest</code>:
+<p align="left">📗 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/test_coffee_cart.py" target="_blank">这个示例</a> 使用 <code>pytest</code> 测试另一个电商网站：
 
 ```zsh
 pytest test_coffee_cart.py --demo
@@ -182,13 +176,13 @@ pytest test_coffee_cart.py --demo
 
 <p align="left"><a href="https://seleniumbase.io/coffee/" target="_blank"><img src="https://seleniumbase.github.io/cdn/gif/coffee_cart.gif" width="480" alt="SeleniumBase Coffee Cart Test" /></a></p>
 
-> <p>(<code translate="no">--demo</code> mode slows down tests and highlights actions)</p>
+> <p>（<code translate="no">--demo</code> 模式会减慢测试速度并高亮当前操作）</p>
 
 --------
 
 <a id="multiple_examples"></a>
 
-<p align="left">📗 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/test_demo_site.py" target="_blank">This example</a> covers multiple actions with <code>pytest</code>:
+<p align="left">📗 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/test_demo_site.py" target="_blank">这个示例</a> 使用 <code>pytest</code> 演示多种操作：
 
 ```zsh
 pytest test_demo_site.py
@@ -196,75 +190,75 @@ pytest test_demo_site.py
 
 <p align="left"><a href="https://seleniumbase.io/demo_page" target="_blank"><img src="https://seleniumbase.github.io/cdn/gif/demo_page_5.gif" width="480" alt="SeleniumBase Example" /></a></p>
 
-> Easy to type, click, select, toggle, drag & drop, and more.
+> 可以轻松完成输入、点击、选择、切换、拖放等操作。
 
-(For more examples, see the <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/ReadMe.md">SeleniumBase/examples/</a> folder.)
+（更多示例请查看 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/ReadMe.md">SeleniumBase/examples/</a> 目录。）
 
 --------
 
 <p align="left"><a href="https://github.com/seleniumbase/SeleniumBase/"><img src="https://seleniumbase.github.io/cdn/img/super_logo_sb3.png" alt="SeleniumBase" title="SeleniumBase" width="232" /></a></p>
 
 <blockquote>
-<p dir="auto"><strong>Explore the README:</strong></p>
+<p dir="auto"><strong>README 导览：</strong></p>
 <ul dir="auto">
-<li><a href="#install_seleniumbase"   ><strong>Get Started / Installation</strong></a></li>
-<li><a href="#basic_example_and_usage"><strong>Basic Example / Usage</strong></a></li>
-<li><a href="#common_methods"         ><strong>Common Test Methods</strong></a></li>
-<li><a href="#fun_facts"              ><strong>Fun Facts / Learn More</strong></a></li>
-<li><a href="#demo_mode_and_debugging"><strong>Demo Mode / Debugging</strong></a></li>
-<li><a href="#command_line_options"   ><strong>Command-line Options</strong></a></li>
-<li><a href="#directory_configuration"><strong>Directory Configuration</strong></a></li>
-<li><a href="#seleniumbase_dashboard" ><strong>SeleniumBase Dashboard</strong></a></li>
-<li><a href="#creating_visual_reports"><strong>Generating Test Reports</strong></a></li>
+<li><a href="#install_seleniumbase"   ><strong>开始使用 / 安装</strong></a></li>
+<li><a href="#basic_example_and_usage"><strong>基础示例 / 用法</strong></a></li>
+<li><a href="#common_methods"         ><strong>常用测试方法</strong></a></li>
+<li><a href="#fun_facts"              ><strong>趣味知识 / 深入了解</strong></a></li>
+<li><a href="#demo_mode_and_debugging"><strong>演示模式 / 调试</strong></a></li>
+<li><a href="#command_line_options"   ><strong>命令行选项</strong></a></li>
+<li><a href="#directory_configuration"><strong>目录配置</strong></a></li>
+<li><a href="#seleniumbase_dashboard" ><strong>SeleniumBase 仪表盘</strong></a></li>
+<li><a href="#creating_visual_reports"><strong>生成测试报告</strong></a></li>
 </ul>
 </blockquote>
 
 --------
 
 <details>
-<summary> ▶️ How is <b>SeleniumBase</b> different from raw Selenium? (<b>click to expand</b>)</summary>
+<summary> ▶️ <b>SeleniumBase</b> 与原生 Selenium 有什么区别？（<b>点击展开</b>）</summary>
 <div>
 
-<p>💡 SeleniumBase is a Python framework for browser automation and testing. SeleniumBase uses <a href="https://www.w3.org/TR/webdriver2/#endpoints" target="_blank">Selenium/WebDriver</a> APIs and incorporates test-runners such as <code translate="no">pytest</code>, <code translate="no">pynose</code>, and <code translate="no">behave</code> to provide organized structure, test discovery, test execution, test state (<i>eg. passed, failed, or skipped</i>), and command-line options for changing default settings (<i>eg. browser selection</i>). With raw Selenium, you would need to set up your own options-parser for configuring tests from the command-line.</p>
+<p>💡 SeleniumBase 是用于浏览器自动化与测试的 Python 框架。它使用 <a href="https://www.w3.org/TR/webdriver2/#endpoints" target="_blank">Selenium/WebDriver</a> API，并集成了 <code translate="no">pytest</code>、<code translate="no">pynose</code>、<code translate="no">behave</code> 等测试运行器，提供有组织的结构、用例发现、用例执行、用例状态（<i>例如通过、失败或跳过</i>）以及修改默认设置（<i>例如选择浏览器</i>）的命令行选项。如果使用原生 Selenium，你需要自己实现命令行参数解析。</p>
 
-<p>💡 SeleniumBase's driver manager gives you more control over automatic driver downloads. (Use <code translate="no">--driver-version=VER</code> with your <code translate="no">pytest</code> run command to specify the version.) By default, SeleniumBase will download a driver version that matches your major browser version if not set.</p>
+<p>💡 SeleniumBase 的驱动管理器让你可以更好地控制驱动的自动下载。（在 <code translate="no">pytest</code> 运行命令中使用 <code translate="no">--driver-version=VER</code> 来指定版本。）默认情况下，如果未设置版本，SeleniumBase 会下载与浏览器主版本匹配的驱动版本。</p>
 
-<p>💡 SeleniumBase automatically detects between CSS Selectors and XPath, which means you don't need to specify the type of selector in your commands (<i>but optionally you could</i>).</p>
+<p>💡 SeleniumBase 会自动识别 CSS 选择器与 XPath，因此你无需在命令中指定选择器类型（<i>当然你也可以显式指定</i>）。</p>
 
-<p>💡 SeleniumBase methods often perform multiple actions in a single method call. For example, <code translate="no">self.type(selector, text)</code> does the following:<br />1. Waits for the element to be visible.<br />2. Waits for the element to be interactive.<br />3. Clears the text field.<br />4. Types in the new text.<br />5. Presses Enter/Submit if the text ends in <code translate="no">"\n"</code>.<br />With raw Selenium, those actions require multiple method calls.</p>
+<p>💡 SeleniumBase 的方法通常一次调用就能完成多个动作。例如，<code translate="no">self.type(selector, text)</code> 会执行以下操作：<br />1. 等待元素可见。<br />2. 等待元素可交互。<br />3. 清空文本框。<br />4. 输入新文本。<br />5. 如果文本以 <code translate="no">"\n"</code> 结尾，则按下 Enter / 提交。<br />使用原生 Selenium 完成这些操作需要多次方法调用。</p>
 
-<p>💡 SeleniumBase uses default timeout values when not set:<br />
+<p>💡 SeleniumBase 在未显式设置时使用默认超时值：<br />
 ✅ <code translate="no">self.click("button")</code><br />
-With raw Selenium, methods would fail instantly (<i>by default</i>) if an element needed more time to load:<br />
+原生 Selenium 在元素需要更多时间加载时（<i>默认情况下</i>）会立即失败：<br />
 ❌ <code translate="no">self.driver.find_element(by="css selector", value="button").click()</code><br />
-(Reliable code is better than unreliable code.)</p>
+（可靠的代码胜过不可靠的代码。）</p>
 
-<p>💡 SeleniumBase lets you change the explicit timeout values of methods:<br />
+<p>💡 SeleniumBase 允许你修改方法的显式超时时间：<br />
 ✅ <code translate="no">self.click("button", timeout=10)</code><br />
-With raw Selenium, that requires more code:<br />
+原生 Selenium 则需要更多代码：<br />
 ❌ <code translate="no">WebDriverWait(driver, 10).until(EC.element_to_be_clickable("css selector", "button")).click()</code><br />
-(Simple code is better than complex code.)</p>
+（简洁的代码胜过复杂的代码。）</p>
 
-<p>💡 SeleniumBase gives you clean error output when a test fails. With raw Selenium, error messages can get very messy.</p>
+<p>💡 测试失败时，SeleniumBase 会输出干净的错误信息。原生 Selenium 的错误信息可能非常杂乱。</p>
 
-<p>💡 SeleniumBase gives you the option to generate a dashboard and reports for tests. It also saves screenshots from failing tests to the <code translate="no">./latest_logs/</code> folder. Raw <a href="https://www.selenium.dev/documentation/webdriver/" translate="no" target="_blank">Selenium</a> does not have these options out-of-the-box.</p>
+<p>💡 SeleniumBase 提供生成仪表盘与测试报告的功能，并自动将失败用例的截图保存到 <code translate="no">./latest_logs/</code> 目录。原生 <a href="https://www.selenium.dev/documentation/webdriver/" translate="no" target="_blank">Selenium</a> 不具备这些开箱即用的能力。</p>
 
-<p>💡 SeleniumBase includes desktop GUI apps for running tests, such as <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/commander.md" translate="no">SeleniumBase Commander</a> for <code translate="no">pytest</code> and <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/behave_bdd/ReadMe.md" translate="no">SeleniumBase Behave GUI</a> for <code translate="no">behave</code>.</p>
+<p>💡 SeleniumBase 提供桌面 GUI 应用来运行测试，例如适用于 <code translate="no">pytest</code> 的 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/commander.md" translate="no">SeleniumBase Commander</a> 和适用于 <code translate="no">behave</code> 的 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/behave_bdd/ReadMe.md" translate="no">SeleniumBase Behave GUI</a>。</p>
 
-<p>💡 SeleniumBase has its own <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/recorder_mode.md">Recorder / Test Generator</a> for creating tests from manual browser actions.</p>
+<p>💡 SeleniumBase 自带 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/recorder_mode.md">录制器 / 用例生成器</a>，可将手动浏览器操作转化为代码。</p>
 
-<p>💡 SeleniumBase comes with <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/case_plans.md">test case management software, ("CasePlans")</a>, for organizing tests and step descriptions.</p>
+<p>💡 SeleniumBase 提供 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/case_plans.md">用例管理软件 ("CasePlans")</a>，用于组织测试用例与步骤说明。</p>
 
-<p>💡 SeleniumBase includes tools for <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/chart_maker/ReadMe.md">building data apps, ("ChartMaker")</a>, which can generate JavaScript from Python.</p>
+<p>💡 SeleniumBase 提供 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/chart_maker/ReadMe.md">数据应用构建工具 ("ChartMaker")</a>，可从 Python 生成 JavaScript。</p>
 
 </div>
 </details>
 
 --------
 
-<p>📚 <b>Learn about different ways of writing tests:</b></p>
+<p>📚 <b>了解不同的测试编写方式：</b></p>
 
-<p align="left">📗📝 Here's <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/test_simple_login.py">test_simple_login.py</a>, which uses <code translate="no"><a href="https://github.com/seleniumbase/SeleniumBase/blob/master/seleniumbase/fixtures/base_case.py">BaseCase</a></code> class inheritance, and runs with <a href="https://docs.pytest.org/en/latest/how-to/usage.html">pytest</a> or <a href="https://github.com/mdmintz/pynose">pynose</a>. (Use <code translate="no">self.driver</code> to access Selenium's raw <code translate="no">driver</code>.)</p>
+<p align="left">📗📝 这是 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/test_simple_login.py">test_simple_login.py</a>，使用 <code translate="no"><a href="https://github.com/seleniumbase/SeleniumBase/blob/master/seleniumbase/fixtures/base_case.py">BaseCase</a></code> 类继承的方式编写，可使用 <a href="https://docs.pytest.org/en/latest/how-to/usage.html">pytest</a> 或 <a href="https://github.com/mdmintz/pynose">pynose</a> 运行。（使用 <code translate="no">self.driver</code> 访问 Selenium 的原生 <code translate="no">driver</code>。）</p>
 
 ```python
 from seleniumbase import BaseCase
@@ -283,7 +277,7 @@ class TestSimpleLogin(BaseCase):
         self.assert_text("signed out", "#top_message")
 ```
 
-<p align="left">📘📝 Here's <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/raw_login_sb.py">raw_login_sb.py</a>, which uses the <b><code translate="no">SB</code></b> Context Manager. Runs with pure <code translate="no">python</code>. (Use <code translate="no">sb.driver</code> to access Selenium's raw <code translate="no">driver</code>.)</p>
+<p align="left">📘📝 这是 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/raw_login_sb.py">raw_login_sb.py</a>，使用 <b><code translate="no">SB</code></b> 上下文管理器编写，可直接通过 <code translate="no">python</code> 运行。（使用 <code translate="no">sb.driver</code> 访问 Selenium 的原生 <code translate="no">driver</code>。）</p>
 
 ```python
 from seleniumbase import SB
@@ -300,7 +294,7 @@ with SB() as sb:
     sb.assert_text("signed out", "#top_message")
 ```
 
-<p align="left">📙📝 Here's <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/raw_login_driver.py">raw_login_driver.py</a>, which uses the <b><code translate="no">Driver</code></b> Manager. Runs with pure <code translate="no">python</code>. (The <code>driver</code> is an improved version of Selenium's raw <code translate="no">driver</code>, with more methods.)</p>
+<p align="left">📙📝 这是 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/raw_login_driver.py">raw_login_driver.py</a>，使用 <b><code translate="no">Driver</code></b> 管理器编写，可直接通过 <code translate="no">python</code> 运行。（这里的 <code>driver</code> 是 Selenium 原生 <code translate="no">driver</code> 的增强版本，提供了更多方法。）</p>
 
 ```python
 from seleniumbase import Driver
@@ -323,29 +317,29 @@ finally:
 --------
 
 <a id="python_installation"></a>
-<h2><img src="https://seleniumbase.github.io/cdn/img/python_logo.png" title="SeleniumBase" width="42" /> Set up Python & Git:</h2>
+<h2><img src="https://seleniumbase.github.io/cdn/img/python_logo.png" title="SeleniumBase" width="42" /> 配置 Python 与 Git：</h2>
 
-<a href="https://www.python.org/downloads/"><img src="https://img.shields.io/pypi/pyversions/seleniumbase.svg?color=FACE42" title="Supported Python Versions" /></a>
+<a href="https://www.python.org/downloads/"><img src="https://img.shields.io/pypi/pyversions/seleniumbase.svg?color=FACE42" title="支持的 Python 版本" /></a>
 
-🔵 Add <b><a href="https://www.python.org/downloads/">Python</a></b> and <b><a href="https://git-scm.com/">Git</a></b> to your System PATH.
+🔵 将 <b><a href="https://www.python.org/downloads/">Python</a></b> 和 <b><a href="https://git-scm.com/">Git</a></b> 添加到系统的 PATH 环境变量中。
 
-🔵 Using a <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/virtualenv_instructions.md">Python virtual env</a> is recommended.
+🔵 推荐使用 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/virtualenv_instructions.md">Python 虚拟环境</a>。
 
 <a id="install_seleniumbase"></a>
-<h2><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> Install SeleniumBase:</h2>
+<h2><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> 安装 SeleniumBase：</h2>
 
-**You can install `seleniumbase` from [PyPI](https://pypi.org/project/seleniumbase/) or [GitHub](https://github.com/seleniumbase/SeleniumBase):**
+**你可以从 [PyPI](https://pypi.org/project/seleniumbase/) 或 [GitHub](https://github.com/seleniumbase/SeleniumBase) 安装 `seleniumbase`：**
 
-🔵 **How to install `seleniumbase` from PyPI:**
+🔵 **从 PyPI 安装 `seleniumbase`：**
 
 ```zsh
 pip install seleniumbase
 ```
 
-* (Add `--upgrade` OR `-U` to upgrade SeleniumBase.)
-* (Add `--force-reinstall` to upgrade indirect packages.)
+* （添加 `--upgrade` 或 `-U` 可升级 SeleniumBase。）
+* （添加 `--force-reinstall` 可升级间接依赖包。）
 
-🔵 **How to install `seleniumbase` from a GitHub clone:**
+🔵 **从 GitHub 克隆并安装 `seleniumbase`：**
 
 ```zsh
 git clone https://github.com/seleniumbase/SeleniumBase.git
@@ -353,14 +347,14 @@ cd SeleniumBase/
 pip install -e .
 ```
 
-🔵 **How to upgrade an existing install from a GitHub clone:**
+🔵 **从 GitHub 克隆升级现有安装：**
 
 ```zsh
 git pull
 pip install -e .
 ```
 
-🔵 **Type `seleniumbase` or `sbase` to verify that SeleniumBase was installed successfully:**
+🔵 **输入 `seleniumbase` 或 `sbase` 验证 SeleniumBase 是否安装成功：**
 
 ```zsh
  ___      _          _             ___              
@@ -408,13 +402,13 @@ pip install -e .
 ╰──────────────────────────────────────────────────╯
 ```
 
-<h3>🔵 Downloading webdrivers:</h3>
+<h3>🔵 下载 webdriver：</h3>
 
-✅ SeleniumBase automatically downloads webdrivers as needed, such as `chromedriver`.
+✅ SeleniumBase 会按需自动下载 webdriver（如 `chromedriver`）。
 
 <div></div>
 <details>
-<summary> ▶️ Here's sample output from a chromedriver download. (<b>click to expand</b>)</summary>
+<summary> ▶️ chromedriver 下载示例输出。（<b>点击展开</b>）</summary>
 
 ```zsh
 *** chromedriver to download = 141.0.7390.78 (Latest Stable) 
@@ -438,11 +432,11 @@ Making [chromedriver 141.0.7390.78] executable ...
 
 
 <a id="basic_example_and_usage"></a>
-<h2><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> Basic Example / Usage:</h2>
+<h2><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> 基础示例 / 用法：</h2>
 
-🔵 If you've cloned SeleniumBase, you can run tests from the [examples/](https://github.com/seleniumbase/SeleniumBase/tree/master/examples) folder.
+🔵 如果你已克隆 SeleniumBase，可以从 [examples/](https://github.com/seleniumbase/SeleniumBase/tree/master/examples) 目录运行测试。
 
-<p align="left">Here's <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/my_first_test.py">my_first_test.py</a>:</p>
+<p align="left">这是 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/my_first_test.py">my_first_test.py</a>：</p>
 
 ```zsh
 cd examples/
@@ -451,7 +445,7 @@ pytest my_first_test.py
 
 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/my_first_test.py"><img src="https://seleniumbase.github.io/cdn/gif/fast_swag_2.gif" alt="SeleniumBase Test" width="480" /></a>
 
-<p align="left"><b>Here's the full code for <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/my_first_test.py">my_first_test.py</a>:</b></p>
+<p align="left"><b><a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/my_first_test.py">my_first_test.py</a> 的完整代码：</b></p>
 
 ```python
 from seleniumbase import BaseCase
@@ -483,68 +477,68 @@ class MyTestClass(BaseCase):
         self.assert_element("div#login_button_container")
 ```
 
-* By default, **[CSS Selectors](https://www.w3schools.com/cssref/css_selectors.asp)** are used for finding page elements.
-* If you're new to CSS Selectors, games like [CSS Diner](http://flukeout.github.io/) can help you learn.
-* For more reading, [here's an advanced guide on CSS attribute selectors](https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors).
+* 默认情况下，使用 **[CSS 选择器](https://www.w3schools.com/cssref/css_selectors.asp)** 来查找页面元素。
+* 如果你刚接触 CSS 选择器，可以通过 [CSS Diner](http://flukeout.github.io/) 这样的小游戏学习。
+* 进一步阅读：[CSS 属性选择器进阶指南](https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors)。
 
 
 <a id="common_methods"></a>
-<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> Here are some common SeleniumBase methods:</h3>
+<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> 一些常用的 SeleniumBase 方法：</h3>
 
 ```python
-self.open(url)  # Navigate the browser window to the URL.
-self.activate_cdp_mode()  # Activate CDP Mode from UC Mode.
-self.type(selector, text)  # Update the field with the text.
-self.click(selector)  # Click the element with the selector.
-self.click_link(link_text)  # Click the link containing text.
-self.go_back()  # Navigate back to the previous URL.
+self.open(url)  # 在浏览器窗口中打开指定的 URL。
+self.activate_cdp_mode()  # 从 UC 模式切换到 CDP 模式。
+self.type(selector, text)  # 用文本更新指定字段。
+self.click(selector)  # 点击匹配选择器的元素。
+self.click_link(link_text)  # 点击包含指定文本的链接。
+self.go_back()  # 返回上一个页面。
 self.select_option_by_text(dropdown_selector, option)
 self.hover_and_click(hover_selector, click_selector)
 self.drag_and_drop(drag_selector, drop_selector)
-self.get_text(selector)  # Get the text from the element.
-self.get_current_url()  # Get the URL of the current page.
-self.get_page_source()  # Get the HTML of the current page.
-self.get_attribute(selector, attribute)  # Get element attribute.
-self.get_title()  # Get the title of the current page.
-self.switch_to_frame(frame)  # Switch into the iframe container.
-self.switch_to_default_content()  # Leave the iframe container.
-self.open_new_window()  # Open a new window in the same browser.
-self.switch_to_window(window)  # Switch to the browser window.
-self.switch_to_default_window()  # Switch to the original window.
-self.get_new_driver(OPTIONS)  # Open a new driver with OPTIONS.
-self.switch_to_driver(driver)  # Switch to the browser driver.
-self.switch_to_default_driver()  # Switch to the original driver.
-self.wait_for_element(selector)  # Wait until element is visible.
-self.is_element_visible(selector)  # Return element visibility.
-self.is_text_visible(text, selector)  # Return text visibility.
-self.sleep(seconds)  # Do nothing for the given amount of time.
-self.save_screenshot(name)  # Save a screenshot in .png format.
-self.assert_element(selector)  # Verify the element is visible.
-self.assert_text(text, selector)  # Verify text in the element.
-self.assert_exact_text(text, selector)  # Verify text is exact.
-self.assert_title(title)  # Verify the title of the web page.
-self.assert_downloaded_file(file)  # Verify file was downloaded.
-self.assert_no_404_errors()  # Verify there are no broken links.
-self.assert_no_js_errors()  # Verify there are no JS errors.
+self.get_text(selector)  # 获取元素的文本。
+self.get_current_url()  # 获取当前页面的 URL。
+self.get_page_source()  # 获取当前页面的 HTML 源码。
+self.get_attribute(selector, attribute)  # 获取元素属性。
+self.get_title()  # 获取当前页面的标题。
+self.switch_to_frame(frame)  # 切换进入 iframe 容器。
+self.switch_to_default_content()  # 退出 iframe 容器。
+self.open_new_window()  # 在同一浏览器中打开新窗口。
+self.switch_to_window(window)  # 切换浏览器窗口。
+self.switch_to_default_window()  # 切换回最初的窗口。
+self.get_new_driver(OPTIONS)  # 使用指定 OPTIONS 打开新的 driver。
+self.switch_to_driver(driver)  # 切换浏览器 driver。
+self.switch_to_default_driver()  # 切换回最初的 driver。
+self.wait_for_element(selector)  # 等待元素可见。
+self.is_element_visible(selector)  # 返回元素是否可见。
+self.is_text_visible(text, selector)  # 返回文本是否可见。
+self.sleep(seconds)  # 等待指定的秒数。
+self.save_screenshot(name)  # 保存 .png 格式的截图。
+self.assert_element(selector)  # 断言元素可见。
+self.assert_text(text, selector)  # 断言元素中的文本。
+self.assert_exact_text(text, selector)  # 断言文本完全相等。
+self.assert_title(title)  # 断言页面的标题。
+self.assert_downloaded_file(file)  # 断言文件已下载。
+self.assert_no_404_errors()  # 断言没有失效链接。
+self.assert_no_js_errors()  # 断言没有 JS 错误。
 ```
 
-🔵 For the complete list of SeleniumBase methods, see: <b><a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/method_summary.md">Method Summary</a></b>
+🔵 完整的 SeleniumBase 方法列表，请见：<b><a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/method_summary.md">方法总览</a></b>
 
 
 <a id="fun_facts"></a>
-<h2><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> Fun Facts / Learn More:</h2>
+<h2><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> 趣味知识 / 深入了解：</h2>
 
-<p>✅ SeleniumBase automatically handles common <a href="https://www.selenium.dev/documentation/webdriver/" target="_blank">WebDriver</a> actions such as launching web browsers before tests, saving screenshots during failures, and closing web browsers after tests.</p>
+<p>✅ SeleniumBase 自动处理常见的 <a href="https://www.selenium.dev/documentation/webdriver/" target="_blank">WebDriver</a> 操作，例如在测试前启动浏览器、在失败时保存截图、测试结束后关闭浏览器。</p>
 
-<p>✅ SeleniumBase lets you customize tests via <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/customizing_test_runs.md">command-line options</a>.</p>
+<p>✅ SeleniumBase 允许你通过 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/customizing_test_runs.md">命令行选项</a> 自定义测试。</p>
 
-<p>✅ SeleniumBase uses simple syntax for commands. Example:</p>
+<p>✅ SeleniumBase 使用简洁的命令语法。例如：</p>
 
 ```python
-self.type("input", "dogs\n")  # (The "\n" presses ENTER)
+self.type("input", "dogs\n")  # ("\n" 表示按下 ENTER)
 ```
 
-Most SeleniumBase scripts can be run with <code translate="no">pytest</code>, <code translate="no">pynose</code>, or pure <code translate="no">python</code>. Not all test runners can run all test formats. For example, tests that use the `sb` pytest fixture can only be run with `pytest`. (See <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/syntax_formats.md">Syntax Formats</a>) There's also a <a href="https://behave.readthedocs.io/en/stable/gherkin.html#features" target="_blank">Gherkin</a> test format that runs with <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/behave_bdd/ReadMe.md">behave</a>.
+大多数 SeleniumBase 脚本都可以通过 <code translate="no">pytest</code>、<code translate="no">pynose</code> 或原生 <code translate="no">python</code> 运行。但并非所有运行器都支持所有用例格式。例如，使用 `sb` pytest fixture 的用例只能用 `pytest` 运行。（详见 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/syntax_formats.md">语法格式</a>）此外还有 <a href="https://behave.readthedocs.io/en/stable/gherkin.html#features" target="_blank">Gherkin</a> 测试格式，可与 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/behave_bdd/ReadMe.md">behave</a> 配合使用。
 
 ```zsh
 pytest coffee_cart_tests.py --rs
@@ -561,20 +555,20 @@ behave realworld.feature
 behave calculator.feature -D rs -D dashboard
 ```
 
-<p>✅ <code translate="no">pytest</code> includes automatic test discovery. If you don't specify a specific file or folder to run, <code translate="no">pytest</code> will automatically search through all subdirectories for tests to run based on the following criteria:</p>
+<p>✅ <code translate="no">pytest</code> 包含自动用例发现功能。如果你不指定具体的文件或目录，<code translate="no">pytest</code> 会按以下规则在所有子目录中自动搜索测试：</p>
 
-* Python files that start with `test_` or end with `_test.py`.
-* Python methods that start with `test_`.
+* 以 `test_` 开头或以 `_test.py` 结尾的 Python 文件。
+* 以 `test_` 开头的 Python 方法。
 
-With a SeleniumBase [pytest.ini](https://github.com/seleniumbase/SeleniumBase/blob/master/examples/pytest.ini) file present, you can modify default discovery settings. The Python class name can be anything because `seleniumbase.BaseCase` inherits `unittest.TestCase` to trigger autodiscovery.
+如果存在 SeleniumBase 的 [pytest.ini](https://github.com/seleniumbase/SeleniumBase/blob/master/examples/pytest.ini) 文件，你可以修改默认的发现配置。Python 类名可以是任意名称，因为 `seleniumbase.BaseCase` 继承自 `unittest.TestCase` 来触发自动发现。
 
-<p>✅ You can do a pre-flight check to see which tests would get discovered by <code translate="no">pytest</code> before the actual run:</p>
+<p>✅ 在实际运行之前，你可以预检 <code translate="no">pytest</code> 会发现哪些测试：</p>
 
 ```zsh
 pytest --co -q
 ```
 
-<p>✅ You can be more specific when calling <code translate="no">pytest</code> or <code translate="no">pynose</code> on a file:</p>
+<p>✅ 你可以更精确地通过 <code translate="no">pytest</code> 或 <code translate="no">pynose</code> 调用某个文件：</p>
 
 ```zsh
 pytest [FILE_NAME.py]::[CLASS_NAME]::[METHOD_NAME]
@@ -582,198 +576,198 @@ pytest [FILE_NAME.py]::[CLASS_NAME]::[METHOD_NAME]
 pynose [FILE_NAME.py]:[CLASS_NAME].[METHOD_NAME]
 ```
 
-<p>✅ No More Flaky Tests! SeleniumBase methods automatically wait for page elements to finish loading before interacting with them (<i>up to a timeout limit</i>).</p>
+<p>✅ 告别脆弱用例！SeleniumBase 方法会自动等待页面元素加载完成后再进行交互（<i>不超过超时上限</i>）。</p>
 <img src="https://img.shields.io/badge/Flaky%20Tests%3F-%20NO%21-11BBDD.svg" alt="NO MORE FLAKY TESTS!" />
 
-✅ SeleniumBase supports all major browsers and operating systems:
-<p><b>Browsers:</b> Chrome, Edge, Firefox, and Safari.</p>
-<p><b>Systems:</b> Linux/Ubuntu, macOS, and Windows.</p>
+✅ SeleniumBase 支持所有主流浏览器与操作系统：
+<p><b>浏览器：</b> Chrome、Edge、Firefox、Safari。</p>
+<p><b>系统：</b> Linux/Ubuntu、macOS、Windows。</p>
 
-✅ SeleniumBase works on all popular CI/CD platforms:
+✅ SeleniumBase 适用于所有主流 CI/CD 平台：
 <p><a href="https://github.com/seleniumbase/SeleniumBase/blob/master/integrations/github/workflows/ReadMe.md"><img alt="GitHub Actions integration" src="https://img.shields.io/badge/GitHub_Actions-12B2C2.svg?logo=GitHubActions&logoColor=CFFFC2" /></a> <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/integrations/azure/jenkins/ReadMe.md"><img alt="Jenkins integration" src="https://img.shields.io/badge/Jenkins-32B242.svg?logo=jenkins&logoColor=white" /></a> <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/integrations/azure/azure_pipelines/ReadMe.md"><img alt="Azure integration" src="https://img.shields.io/badge/Azure-2288EE.svg?logo=AzurePipelines&logoColor=white" /></a> <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/integrations/google_cloud/ReadMe.md"><img alt="Google Cloud integration" src="https://img.shields.io/badge/Google_Cloud-11CAE8.svg?logo=GoogleCloud&logoColor=EE0066" /></a> <a href="#utilizing_advanced_features"><img alt="AWS integration" src="https://img.shields.io/badge/AWS-4488DD.svg?logo=AmazonAWS&logoColor=FFFF44" /></a> <a href="https://en.wikipedia.org/wiki/Personal_computer" target="_blank"><img alt="Your Computer" src="https://img.shields.io/badge/💻_Your_Computer-44E6E6.svg" /></a></p>
 
-<p>✅ SeleniumBase includes an automated/manual hybrid solution called <b><a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/master_qa/ReadMe.md">MasterQA</a></b> to speed up manual testing with automation while manual testers handle validation.</p>
+<p>✅ SeleniumBase 提供自动化与人工混合的 <b><a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/master_qa/ReadMe.md">MasterQA</a></b> 解决方案，借助自动化加速人工测试，由测试人员负责验证。</p>
 
-<p>✅ SeleniumBase supports <a href="https://github.com/seleniumbase/SeleniumBase/tree/master/examples/offline_examples">running tests while offline</a> (<i>assuming webdrivers have previously been downloaded when online</i>).</p>
+<p>✅ SeleniumBase 支持 <a href="https://github.com/seleniumbase/SeleniumBase/tree/master/examples/offline_examples">离线运行测试</a>（<i>前提是 webdriver 已经在联网时下载完毕</i>）。</p>
 
-<p>✅ For a full list of SeleniumBase features, <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/features_list.md">Click Here</a>.</p>
+<p>✅ 想查看 SeleniumBase 的完整功能列表，请 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/features_list.md">点击这里</a>。</p>
 
 
 <a id="demo_mode_and_debugging"></a>
-<h2><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> Demo Mode / Debugging:</h2>
+<h2><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> 演示模式 / 调试：</h2>
 
-🔵 <b>Demo Mode</b> helps you see what a test is doing. If a test is moving too fast for your eyes, run it in <b>Demo Mode</b> to pause the browser briefly between actions, highlight page elements being acted on, and display assertions:
+🔵 <b>演示模式（Demo Mode）</b> 帮助你看清测试在做什么。如果用例运行得太快，难以肉眼跟踪，可以使用 <b>演示模式</b>，它会在每个动作之间稍作停顿、高亮被操作的元素，并显示断言信息：
 
 ```zsh
 pytest my_first_test.py --demo
 ```
 
-🔵 `time.sleep(seconds)` can be used to make a test wait at a specific spot:
+🔵 `time.sleep(seconds)` 可以让测试在指定位置等待：
 
 ```python
-import time; time.sleep(3)  # Do nothing for 3 seconds.
+import time; time.sleep(3)  # 等待 3 秒。
 ```
 
-🔵 **Debug Mode** with Python's built-in **[pdb](https://docs.python.org/3/library/pdb.html)** library helps you debug tests:
+🔵 **调试模式（Debug Mode）** 借助 Python 内置的 **[pdb](https://docs.python.org/3/library/pdb.html)** 库帮助你调试用例：
 
 ```python
-breakpoint()  # Shortcut for "import pdb; pdb.set_trace()"
+breakpoint()  # 等价于 "import pdb; pdb.set_trace()"
 ```
 
-> (**`pdb`** commands: `n`, `c`, `s`, `u`, `d` => `next`, `continue`, `step`, `up`, `down`)
+> （**`pdb`** 命令：`n`、`c`、`s`、`u`、`d` => `next`、`continue`、`step`、`up`、`down`）
 
-🔵 To pause an active test that throws an exception or error, (*and keep the browser window open while **Debug Mode** begins in the console*), add **`--pdb`** as a `pytest` option:
+🔵 如果想让抛出异常或错误的用例暂停（*同时保持浏览器窗口打开，并在控制台进入 **调试模式***），可以加上 **`--pdb`** 作为 `pytest` 选项：
 
 ```zsh
 pytest test_fail.py --pdb
 ```
 
-🔵 To start tests in Debug Mode, add **`--trace`** as a `pytest` option:
+🔵 想让测试一开始就进入调试模式，可加上 **`--trace`** 作为 `pytest` 选项：
 
 ```zsh
 pytest test_coffee_cart.py --trace
 ```
 
-<a href="https://github.com/mdmintz/pdbp"><img src="https://seleniumbase.github.io/cdn/gif/coffee_pdbp.gif" alt="SeleniumBase test with the pdbp (Pdb+) debugger" title="SeleniumBase test with the pdbp (Pdb+) debugger" /></a>
+<a href="https://github.com/mdmintz/pdbp"><img src="https://seleniumbase.github.io/cdn/gif/coffee_pdbp.gif" alt="使用 pdbp (Pdb+) 调试器的 SeleniumBase 测试" title="使用 pdbp (Pdb+) 调试器的 SeleniumBase 测试" /></a>
 
 
 <a id="command_line_options"></a>
-<h2>🔵 Command-line Options:</h2>
+<h2>🔵 命令行选项：</h2>
 
 <a id="pytest_options"></a>
-✅ Here are some useful command-line options that come with <code translate="no">pytest</code>:
+✅ 一些 <code translate="no">pytest</code> 自带的常用命令行选项：
 
 ```zsh
--v  # Verbose mode. Prints the full name of each test and shows more details.
--q  # Quiet mode. Print fewer details in the console output when running tests.
--x  # Stop running the tests after the first failure is reached.
---html=report.html  # Creates a detailed pytest-html report after tests finish.
---co | --collect-only  # Show what tests would get run. (Without running them)
---co -q  # (Both options together!) - Do a dry run with full test names shown.
--n=NUM  # Multithread the tests using that many threads. (Speed up test runs!)
--s  # See print statements. (Should be on by default with pytest.ini present.)
---junit-xml=report.xml  # Creates a junit-xml report after tests finish.
---pdb  # If a test fails, enter Post Mortem Debug Mode. (Don't use with CI!)
---trace  # Enter Debug Mode at the beginning of each test. (Don't use with CI!)
--m=MARKER  # Run tests with the specified pytest marker.
+-v  # 详细模式，输出完整的用例名与更多细节。
+-q  # 安静模式，运行时输出更少的细节。
+-x  # 在第一次失败后停止运行剩余用例。
+--html=report.html  # 用例完成后生成 pytest-html 报告。
+--co | --collect-only  # 仅显示将运行哪些用例（不实际运行）。
+--co -q  # （组合使用！）干跑并显示完整用例名。
+-n=NUM  # 使用指定数量的线程并发运行（加速！）。
+-s  # 显示 print 输出。（存在 pytest.ini 时通常默认开启。）
+--junit-xml=report.xml  # 用例完成后生成 junit-xml 报告。
+--pdb  # 用例失败时进入事后调试模式（不要在 CI 中使用！）。
+--trace  # 每个用例开始时进入调试模式（不要在 CI 中使用！）。
+-m=MARKER  # 仅运行带有指定 pytest marker 的用例。
 ```
 
 <a id="new_pytest_options"></a>
-✅ SeleniumBase provides additional <code translate="no">pytest</code> command-line options for tests:
+✅ SeleniumBase 还为 <code translate="no">pytest</code> 提供了额外的命令行选项：
 
 ```zsh
---browser=BROWSER  # (The web browser to use. Default: "chrome".)
---chrome  # (Shortcut for "--browser=chrome". On by default.)
---edge  # (Shortcut for "--browser=edge".)
---firefox  # (Shortcut for "--browser=firefox".)
---safari  # (Shortcut for "--browser=safari".)
---opera  # (Shortcut for "--browser=opera".)
---brave  # (Shortcut for "--browser=brave".)
---comet  # (Shortcut for "--browser=comet".)
---atlas  # (Shortcut for "--browser=atlas".)
---settings-file=FILE  # (Override default SeleniumBase settings.)
---env=ENV  # (Set the test env. Access with "self.env" in tests.)
---account=STR  # (Set account. Access with "self.account" in tests.)
---data=STRING  # (Extra test data. Access with "self.data" in tests.)
---var1=STRING  # (Extra test data. Access with "self.var1" in tests.)
---var2=STRING  # (Extra test data. Access with "self.var2" in tests.)
---var3=STRING  # (Extra test data. Access with "self.var3" in tests.)
---variables=DICT  # (Extra test data. Access with "self.variables".)
---user-data-dir=DIR  # (Set the Chrome user data directory to use.)
---protocol=PROTOCOL  # (The Selenium Grid protocol: http|https.)
---server=SERVER  # (The Selenium Grid server/IP used for tests.)
---port=PORT  # (The Selenium Grid port used by the test server.)
---cap-file=FILE  # (The web browser's desired capabilities to use.)
---cap-string=STRING  # (The web browser's desired capabilities to use.)
---proxy=SERVER:PORT  # (Connect to a proxy server:port as tests are running)
---proxy=USERNAME:PASSWORD@SERVER:PORT  # (Use an authenticated proxy server)
---proxy-bypass-list=STRING # (";"-separated hosts to bypass, Eg "*.foo.com")
---proxy-pac-url=URL  # (Connect to a proxy server using a PAC_URL.pac file.)
---proxy-pac-url=USERNAME:PASSWORD@URL  # (Authenticated proxy with PAC URL.)
---proxy-driver  # (If a driver download is needed, will use: --proxy=PROXY.)
---multi-proxy  # (Allow multiple authenticated proxies when multi-threaded.)
---agent=STRING  # (Modify the web browser's User-Agent string.)
---mobile  # (Use the mobile device emulator while running tests.)
---metrics=STRING  # (Set mobile metrics: "CSSWidth,CSSHeight,PixelRatio".)
---chromium-arg="ARG=N,ARG2"  # (Set Chromium args, ","-separated, no spaces.)
---firefox-arg="ARG=N,ARG2"  # (Set Firefox args, comma-separated, no spaces.)
---firefox-pref=SET  # (Set a Firefox preference:value set, comma-separated.)
---extension-zip=ZIP  # (Load a Chrome Extension .zip|.crx, comma-separated.)
---extension-dir=DIR  # (Load a Chrome Extension directory, comma-separated.)
---disable-features="F1,F2"  # (Disable features, comma-separated, no spaces.)
---binary-location=PATH  # (Set path of the Chromium browser binary to use.)
---driver-version=VER  # (Set the chromedriver or uc_driver version to use.)
---sjw  # (Skip JS Waits for readyState to be "complete" or Angular to load.)
---wfa  # (Wait for AngularJS to be done loading after specific web actions.)
---pls=PLS  # (Set pageLoadStrategy on Chrome: "normal", "eager", or "none".)
---headless  # (The default headless mode. Linux uses this mode by default.)
---headless1  # (Use Chrome's old headless mode. Fast, but has limitations.)
---headless2  # (Use Chrome's new headless mode, which supports extensions.)
---headed  # (Run tests in headed/GUI mode on Linux OS, where not default.)
---xvfb  # (Run tests using the Xvfb virtual display server on Linux OS.)
---xvfb-metrics=STRING  # (Set Xvfb display size on Linux: "Width,Height".)
---locale=LOCALE_CODE  # (Set the Language Locale Code for the web browser.)
---interval=SECONDS  # (The autoplay interval for presentations & tour steps)
---start-page=URL  # (The starting URL for the web browser when tests begin.)
---archive-logs  # (Archive existing log files instead of deleting them.)
---archive-downloads  # (Archive old downloads instead of deleting them.)
---time-limit=SECONDS  # (Safely fail any test that exceeds the time limit.)
---slow  # (Slow down the automation. Faster than using Demo Mode.)
---demo  # (Slow down and visually see test actions as they occur.)
---demo-sleep=SECONDS  # (Set the wait time after Slow & Demo Mode actions.)
---highlights=NUM  # (Number of highlight animations for Demo Mode actions.)
---message-duration=SECONDS  # (The time length for Messenger alerts.)
---check-js  # (Check for JavaScript errors after page loads.)
---ad-block  # (Block some types of display ads from loading.)
---host-resolver-rules=RULES  # (Set host-resolver-rules, comma-separated.)
---block-images  # (Block images from loading during tests.)
---do-not-track  # (Indicate to websites that you don't want to be tracked.)
---verify-delay=SECONDS  # (The delay before MasterQA verification checks.)
---ee | --esc-end  # (Lets the user end the current test via the ESC key.)
---recorder  # (Enables the Recorder for turning browser actions into code.)
---rec-behave  # (Same as Recorder Mode, but also generates behave-gherkin.)
---rec-sleep  # (If the Recorder is enabled, also records self.sleep calls.)
---rec-print  # (If the Recorder is enabled, prints output after tests end.)
---disable-cookies  # (Disable Cookies on websites. Pages might break!)
---disable-js  # (Disable JavaScript on websites. Pages might break!)
---disable-csp  # (Disable the Content Security Policy of websites.)
---disable-ws  # (Disable Web Security on Chromium-based browsers.)
---enable-ws  # (Enable Web Security on Chromium-based browsers.)
---enable-sync  # (Enable "Chrome Sync" on websites.)
---uc | --undetected  # (Use undetected-chromedriver to evade bot-detection.)
---uc-cdp-events  # (Capture CDP events when running in "--undetected" mode.)
---log-cdp  # ("goog:loggingPrefs", {"performance": "ALL", "browser": "ALL"})
---remote-debug  # (Sync to Chrome Remote Debugger chrome://inspect/#devices)
---ftrace | --final-trace  # (Debug Mode after each test. Don't use with CI!)
---dashboard  # (Enable the SeleniumBase Dashboard. Saved at: dashboard.html)
---dash-title=STRING  # (Set the title shown for the generated dashboard.)
---enable-3d-apis  # (Enables WebGL and 3D APIs.)
---swiftshader  # (Chrome "--use-gl=angle" / "--use-angle=swiftshader-webgl")
---incognito  # (Enable Chrome's Incognito mode.)
---guest  # (Enable Chrome's Guest mode.)
---dark  # (Enable Chrome's Dark mode.)
---devtools  # (Open Chrome's DevTools when the browser opens.)
---rs | --reuse-session  # (Reuse browser session for all tests.)
---rcs | --reuse-class-session  # (Reuse session for tests in class.)
---crumbs  # (Delete all cookies between tests reusing a session.)
---disable-beforeunload  # (Disable the "beforeunload" event on Chrome.)
---window-position=X,Y  # (Set the browser's starting window position.)
---window-size=WIDTH,HEIGHT  # (Set the browser's starting window size.)
---maximize  # (Start tests with the browser window maximized.)
---screenshot  # (Save a screenshot at the end of each test.)
---no-screenshot  # (No screenshots saved unless tests directly ask it.)
---visual-baseline  # (Set the visual baseline for Visual/Layout tests.)
---wire  # (Use selenium-wire's webdriver for replacing selenium webdriver.)
---external-pdf  # (Set Chromium "plugins.always_open_pdf_externally":True.)
---timeout-multiplier=MULTIPLIER  # (Multiplies the default timeout values.)
---list-fail-page  # (After each failing test, list the URL of the failure.)
+--browser=BROWSER  # （要使用的浏览器，默认："chrome"。）
+--chrome  # （等价于 "--browser=chrome"，默认开启。）
+--edge  # （等价于 "--browser=edge"。）
+--firefox  # （等价于 "--browser=firefox"。）
+--safari  # （等价于 "--browser=safari"。）
+--opera  # （等价于 "--browser=opera"。）
+--brave  # （等价于 "--browser=brave"。）
+--comet  # （等价于 "--browser=comet"。）
+--atlas  # （等价于 "--browser=atlas"。）
+--settings-file=FILE  # （覆盖 SeleniumBase 默认设置。）
+--env=ENV  # （设置测试环境，用例中通过 "self.env" 访问。）
+--account=STR  # （设置账号，用例中通过 "self.account" 访问。）
+--data=STRING  # （额外测试数据，用例中通过 "self.data" 访问。）
+--var1=STRING  # （额外测试数据，用例中通过 "self.var1" 访问。）
+--var2=STRING  # （额外测试数据，用例中通过 "self.var2" 访问。）
+--var3=STRING  # （额外测试数据，用例中通过 "self.var3" 访问。）
+--variables=DICT  # （额外测试数据，用例中通过 "self.variables" 访问。）
+--user-data-dir=DIR  # （指定要使用的 Chrome 用户数据目录。）
+--protocol=PROTOCOL  # （Selenium Grid 协议：http|https。）
+--server=SERVER  # （用于测试的 Selenium Grid 服务器/IP。）
+--port=PORT  # （Selenium Grid 测试服务器使用的端口。）
+--cap-file=FILE  # （浏览器要使用的 desired capabilities。）
+--cap-string=STRING  # （浏览器要使用的 desired capabilities。）
+--proxy=SERVER:PORT  # （运行用例时连接到 server:port 代理服务器）
+--proxy=USERNAME:PASSWORD@SERVER:PORT  # （使用带认证的代理）
+--proxy-bypass-list=STRING # （以 ";" 分隔的绕过主机列表，例如 "*.foo.com"）
+--proxy-pac-url=URL  # （通过 PAC_URL.pac 文件连接代理。）
+--proxy-pac-url=USERNAME:PASSWORD@URL  # （带认证的 PAC URL 代理。）
+--proxy-driver  # （驱动下载也走 --proxy=PROXY。）
+--multi-proxy  # （多线程时允许多个带认证的代理。）
+--agent=STRING  # （修改浏览器的 User-Agent 字符串。）
+--mobile  # （以移动设备模拟器运行测试。）
+--metrics=STRING  # （设置移动端参数："CSSWidth,CSSHeight,PixelRatio"。）
+--chromium-arg="ARG=N,ARG2"  # （Chromium 启动参数，逗号分隔，无空格。）
+--firefox-arg="ARG=N,ARG2"  # （Firefox 启动参数，逗号分隔，无空格。）
+--firefox-pref=SET  # （设置 Firefox preference:value 集合，逗号分隔。）
+--extension-zip=ZIP  # （加载 Chrome 扩展 .zip|.crx，逗号分隔。）
+--extension-dir=DIR  # （加载 Chrome 扩展目录，逗号分隔。）
+--disable-features="F1,F2"  # （禁用特性，逗号分隔，无空格。）
+--binary-location=PATH  # （指定要使用的 Chromium 浏览器二进制路径。）
+--driver-version=VER  # （指定 chromedriver 或 uc_driver 版本。）
+--sjw  # （跳过 JS 等待 readyState 变为 "complete" 或 Angular 加载完成。）
+--wfa  # （在特定动作后等待 AngularJS 加载完成。）
+--pls=PLS  # （Chrome 的 pageLoadStrategy："normal"、"eager" 或 "none"。）
+--headless  # （默认无头模式。Linux 默认使用此模式。）
+--headless1  # （使用 Chrome 旧无头模式，速度快但有限制。）
+--headless2  # （使用 Chrome 新无头模式，支持扩展。）
+--headed  # （在 Linux 上以有头/GUI 模式运行测试。）
+--xvfb  # （在 Linux 上使用 Xvfb 虚拟显示服务器运行。）
+--xvfb-metrics=STRING  # （设置 Linux Xvfb 显示尺寸："Width,Height"。）
+--locale=LOCALE_CODE  # （设置浏览器的语言区域代码。）
+--interval=SECONDS  # （演示与引导步骤的自动播放间隔。）
+--start-page=URL  # （测试开始时浏览器的起始 URL。）
+--archive-logs  # （归档现有日志而非删除。）
+--archive-downloads  # （归档旧下载文件而非删除。）
+--time-limit=SECONDS  # （超过时间限制的用例安全失败。）
+--slow  # （减慢自动化速度，比演示模式更快。）
+--demo  # （减慢并可视化展示测试动作。）
+--demo-sleep=SECONDS  # （慢速与演示模式动作后的等待时间。）
+--highlights=NUM  # （演示模式动作的高亮动画次数。）
+--message-duration=SECONDS  # （Messenger 提示的显示时长。）
+--check-js  # （页面加载后检查 JavaScript 错误。）
+--ad-block  # （拦截部分类型的广告加载。）
+--host-resolver-rules=RULES  # （设置 host-resolver-rules，逗号分隔。）
+--block-images  # （测试期间禁止图片加载。）
+--do-not-track  # （向网站表示不愿被追踪。）
+--verify-delay=SECONDS  # （MasterQA 验证检查前的延迟。）
+--ee | --esc-end  # （允许用户用 ESC 键结束当前用例。）
+--recorder  # （启用录制器，将浏览器操作转为代码。）
+--rec-behave  # （与录制器模式相同，并生成 behave-gherkin。）
+--rec-sleep  # （录制器开启时同时记录 self.sleep 调用。）
+--rec-print  # （录制器开启时在用例结束后打印输出。）
+--disable-cookies  # （禁用网站 Cookies，可能导致页面异常！）
+--disable-js  # （禁用网站 JavaScript，可能导致页面异常！）
+--disable-csp  # （禁用网站的内容安全策略 CSP。）
+--disable-ws  # （禁用 Chromium 的 Web Security。）
+--enable-ws  # （启用 Chromium 的 Web Security。）
+--enable-sync  # （在网站上启用 "Chrome Sync"。）
+--uc | --undetected  # （使用 undetected-chromedriver 绕过机器人检测。）
+--uc-cdp-events  # （在 "--undetected" 模式下捕获 CDP 事件。）
+--log-cdp  # （"goog:loggingPrefs", {"performance": "ALL", "browser": "ALL"}）
+--remote-debug  # （同步至 Chrome Remote Debugger chrome://inspect/#devices）
+--ftrace | --final-trace  # （每个用例后进入调试模式，不要在 CI 中使用！）
+--dashboard  # （启用 SeleniumBase 仪表盘，保存于 dashboard.html）
+--dash-title=STRING  # （设置仪表盘显示的标题。）
+--enable-3d-apis  # （启用 WebGL 与 3D API。）
+--swiftshader  # （Chrome "--use-gl=angle" / "--use-angle=swiftshader-webgl"）
+--incognito  # （启用 Chrome 隐身模式。）
+--guest  # （启用 Chrome 访客模式。）
+--dark  # （启用 Chrome 深色模式。）
+--devtools  # （浏览器打开时同时打开 DevTools。）
+--rs | --reuse-session  # （在所有用例间复用浏览器会话。）
+--rcs | --reuse-class-session  # （在同一测试类内复用会话。）
+--crumbs  # （复用会话时在用例间清除所有 Cookies。）
+--disable-beforeunload  # （在 Chrome 上禁用 "beforeunload" 事件。）
+--window-position=X,Y  # （设置浏览器初始窗口位置。）
+--window-size=WIDTH,HEIGHT  # （设置浏览器初始窗口尺寸。）
+--maximize  # （以最大化窗口启动浏览器。）
+--screenshot  # （每个用例结束时保存截图。）
+--no-screenshot  # （除非用例显式请求，否则不保存截图。）
+--visual-baseline  # （为视觉/布局测试设定基线。）
+--wire  # （使用 selenium-wire 的 webdriver 替代 selenium webdriver。）
+--external-pdf  # （Chromium "plugins.always_open_pdf_externally":True。）
+--timeout-multiplier=MULTIPLIER  # （为默认超时值乘以倍数。）
+--list-fail-page  # （在每个失败用例后列出失败页面 URL。）
 ```
 
-(See the full list of command-line option definitions **[here](https://github.com/seleniumbase/SeleniumBase/blob/master/seleniumbase/plugins/pytest_plugin.py)**. For detailed examples of command-line options, see **[customizing_test_runs.md](https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/customizing_test_runs.md)**)
+（命令行选项的完整定义请见 **[这里](https://github.com/seleniumbase/SeleniumBase/blob/master/seleniumbase/plugins/pytest_plugin.py)**。详细的命令行选项示例见 **[customizing_test_runs.md](https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/customizing_test_runs.md)**）
 
 --------
 
-🔵 During test failures, logs and screenshots from the most recent test run will get saved to the `latest_logs/` folder. Those logs will get moved to `archived_logs/` if you add --archive_logs to command-line options, or have `ARCHIVE_EXISTING_LOGS` set to True in [settings.py](https://github.com/seleniumbase/SeleniumBase/blob/master/seleniumbase/config/settings.py), otherwise log files with be cleaned up at the start of the next test run. The `test_suite.py` collection contains tests that fail on purpose so that you can see how logging works.
+🔵 测试失败时，最近一次运行的日志和截图会保存到 `latest_logs/` 目录。如果在命令行加上 `--archive_logs` 选项，或在 [settings.py](https://github.com/seleniumbase/SeleniumBase/blob/master/seleniumbase/config/settings.py) 中将 `ARCHIVE_EXISTING_LOGS` 设为 True，这些日志将被移动到 `archived_logs/`；否则下次运行开始时旧日志会被清理。`test_suite.py` 集合中包含一些故意失败的用例，便于观察日志机制。
 
 ```zsh
 cd examples/
@@ -783,26 +777,26 @@ pytest test_suite.py --chrome
 pytest test_suite.py --firefox
 ```
 
-An easy way to override seleniumbase/config/settings.py is by using a custom settings file.
-Here's the command-line option to add to tests: (See [examples/custom_settings.py](https://github.com/seleniumbase/SeleniumBase/blob/master/examples/custom_settings.py))
+覆盖 seleniumbase/config/settings.py 的简便方式是使用自定义设置文件。
+对应的命令行选项如下：（参考 [examples/custom_settings.py](https://github.com/seleniumbase/SeleniumBase/blob/master/examples/custom_settings.py)）
 `--settings_file=custom_settings.py`
-(Settings include default timeout values, a two-factor auth key, DB credentials, S3 credentials, and other important settings used by tests.)
+（设置项包含默认超时值、双因素认证密钥、数据库凭据、S3 凭据等用例使用的重要配置。）
 
-🔵 To pass additional data from the command-line to tests, add `--data="ANY STRING"`.
-Inside your tests, you can use `self.data` to access that.
+🔵 如果要在命令行向用例传递额外数据，请使用 `--data="ANY STRING"`。
+在用例中通过 `self.data` 访问该值。
 
 <a id="directory_configuration"></a>
-<h2><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> Directory Configuration:</h2>
+<h2><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> 目录配置：</h2>
 
-🔵 When running tests with **`pytest`**, you'll want a copy of **[pytest.ini](https://github.com/seleniumbase/SeleniumBase/blob/master/pytest.ini)** in your root folders. When running tests with **`pynose`**, you'll want a copy of **[setup.cfg](https://github.com/seleniumbase/SeleniumBase/blob/master/setup.cfg)** in your root folders. These files specify default configuration details for tests. Test folders should also include a blank **[__init__.py](https://github.com/seleniumbase/SeleniumBase/blob/master/examples/offline_examples/__init__.py)** file to allow your test files to import other files from that folder.
+🔵 使用 **`pytest`** 运行测试时，建议在根目录放一份 **[pytest.ini](https://github.com/seleniumbase/SeleniumBase/blob/master/pytest.ini)**；使用 **`pynose`** 时，建议放一份 **[setup.cfg](https://github.com/seleniumbase/SeleniumBase/blob/master/setup.cfg)**。这些文件指定了用例的默认配置。测试目录还应包含一个空的 **[__init__.py](https://github.com/seleniumbase/SeleniumBase/blob/master/examples/offline_examples/__init__.py)**，以便测试文件可以从该目录导入其它文件。
 
-🔵 `sbase mkdir DIR` creates a folder with config files and sample tests:
+🔵 `sbase mkdir DIR` 创建一个包含配置文件与示例用例的目录：
 
 ```zsh
 sbase mkdir ui_tests
 ```
 
-> That new folder will have these files:
+> 新目录将包含以下文件：
 
 ```zsh
 ui_tests/
@@ -828,13 +822,13 @@ ui_tests/
         └── swag_labs_test.py
 ```
 
-<b>ProTip™:</b> You can also create a boilerplate folder without any sample tests in it by adding `-b` or `--basic` to the `sbase mkdir` command:
+<b>ProTip™：</b> 你也可以创建一个不含示例用例的最简模板目录，只需在 `sbase mkdir` 命令后加上 `-b` 或 `--basic`：
 
 ```zsh
 sbase mkdir ui_tests --basic
 ```
 
-> That new folder will have these files:
+> 新目录将包含以下文件：
 
 ```zsh
 ui_tests/
@@ -844,9 +838,9 @@ ui_tests/
 └── setup.cfg
 ```
 
-Of those files, the `pytest.ini` config file is the most important, followed by a blank `__init__.py` file. There's also a `setup.cfg` file (for pynose). Finally, the `requirements.txt` file can be used to help you install seleniumbase into your environments (if it's not already installed).
+其中最重要的是 `pytest.ini` 配置文件，其次是空的 `__init__.py` 文件。还有一个 `setup.cfg` 文件（用于 pynose）。最后，`requirements.txt` 可以帮助你将 seleniumbase 安装到环境中（如果还未安装）。
 
-<b>ProTip™:</b> Add `--gha` to include a GitHub Actions `.yml` file with default settings:
+<b>ProTip™：</b> 添加 `--gha` 可以同时生成一份带有默认配置的 GitHub Actions `.yml` 文件：
 
 ```zsh
 ui_tests/
@@ -857,9 +851,9 @@ ui_tests/
 
 --------
 
-<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> Log files from failed tests:</h3>
+<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> 失败用例的日志文件：</h3>
 
-Let's try an example of a test that fails:
+我们来试一个故意失败的用例：
 
 ```python
 """ test_fail.py """
@@ -870,23 +864,23 @@ class MyTestClass(BaseCase):
 
     def test_find_army_of_robots_on_xkcd_desert_island(self):
         self.open("https://xkcd.com/731/")
-        self.assert_element("div#ARMY_OF_ROBOTS", timeout=1)  # This should fail
+        self.assert_element("div#ARMY_OF_ROBOTS", timeout=1)  # 这里会失败
 ```
 
-You can run it from the `examples/` folder like this:
+可以从 `examples/` 目录这样运行：
 
 ```zsh
 pytest test_fail.py
 ```
 
-🔵 You'll notice that a logs folder, `./latest_logs/`, was created to hold information (and screenshots) about the failing test. During test runs, past results get moved to the archived_logs folder if you have ARCHIVE_EXISTING_LOGS set to True in [settings.py](https://github.com/seleniumbase/SeleniumBase/blob/master/seleniumbase/config/settings.py), or if your run tests with `--archive-logs`. If you choose not to archive existing logs, they will be deleted and replaced by the logs of the latest test run.
+🔵 你会发现新建了一个 `./latest_logs/` 目录，用于保存失败用例的相关信息（与截图）。运行测试时，如果 [settings.py](https://github.com/seleniumbase/SeleniumBase/blob/master/seleniumbase/config/settings.py) 中将 `ARCHIVE_EXISTING_LOGS` 设为 True，或在命令行加上 `--archive-logs`，旧日志会被归档到 archived_logs 目录；否则旧日志会被删除并被最新一次运行的日志替代。
 
 --------
 
 <a id="seleniumbase_dashboard"></a>
-<h2><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> SeleniumBase Dashboard:</h2>
+<h2><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> SeleniumBase 仪表盘：</h2>
 
-🔵 The `--dashboard` option for pytest generates a SeleniumBase Dashboard located at `dashboard.html`, which updates automatically as tests run and produce results. Example:
+🔵 在 pytest 中使用 `--dashboard` 选项会生成一个保存为 `dashboard.html` 的 SeleniumBase 仪表盘，并在用例运行过程中自动更新结果。例如：
 
 ```zsh
 pytest --dashboard --rs --headless
@@ -894,15 +888,15 @@ pytest --dashboard --rs --headless
 
 <img src="https://seleniumbase.github.io/cdn/img/dashboard_1.png" alt="The SeleniumBase Dashboard" title="The SeleniumBase Dashboard" width="380" />
 
-🔵 Additionally, you can host your own SeleniumBase Dashboard Server on a port of your choice. Here's an example of that using Python's `http.server`:
+🔵 此外，你还可以将 SeleniumBase 仪表盘部署到自定义端口上。下面是用 Python `http.server` 的示例：
 
 ```zsh
 python -m http.server 1948
 ```
 
-🔵 Now you can navigate to `http://localhost:1948/dashboard.html` in order to view the dashboard as a web app. This requires two different terminal windows: one for running the server, and another for running the tests, which should be run from the same directory. (Use <kbd>Ctrl+C</kbd> to stop the http server.)
+🔵 现在可以访问 `http://localhost:1948/dashboard.html`，将仪表盘当作一个 Web 应用查看。需要两个独立的终端窗口：一个运行服务器，另一个在同一目录下运行测试。（按 <kbd>Ctrl+C</kbd> 停止 http 服务器。）
 
-🔵 Here's a full example of what the SeleniumBase Dashboard may look like:
+🔵 SeleniumBase 仪表盘的完整示例：
 
 ```zsh
 pytest test_suite.py test_image_saving.py --dashboard --rs --headless
@@ -913,11 +907,11 @@ pytest test_suite.py test_image_saving.py --dashboard --rs --headless
 --------
 
 <a id="creating_visual_reports"></a>
-<h2><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> Generating Test Reports:</h2>
+<h2><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> 生成测试报告：</h2>
 
-<h3>🔵 <code>pytest</code> HTML Reports:</h3>
+<h3>🔵 <code>pytest</code> HTML 报告：</h3>
 
-✅ Using `--html=report.html` gives you a fancy report of the name specified after your test suite completes.
+✅ 使用 `--html=report.html` 可在测试套件结束后生成漂亮的 HTML 报告。
 
 ```zsh
 pytest test_suite.py --html=report.html
@@ -925,9 +919,9 @@ pytest test_suite.py --html=report.html
 
 <img src="https://seleniumbase.github.io/cdn/img/html_report.png" alt="Example Pytest Report" title="Example Pytest Report" width="520" />
 
-✅ When combining pytest html reports with SeleniumBase Dashboard usage, the pie chart from the Dashboard will get added to the html report. Additionally, if you set the html report URL to be the same as the Dashboard URL when also using the dashboard, (example: `--dashboard --html=dashboard.html`), then the Dashboard will become an advanced html report when all the tests complete.
+✅ 当 pytest 的 html 报告与 SeleniumBase 仪表盘一起使用时，仪表盘的饼图会被加入到 html 报告中。如果在使用仪表盘的同时将 html 报告路径设置为与仪表盘相同（例如 `--dashboard --html=dashboard.html`），所有用例完成后，仪表盘就会变成一份高级 HTML 报告。
 
-✅ Here's an example of an upgraded html report:
+✅ 这是增强版 HTML 报告的示例：
 
 ```zsh
 pytest test_suite.py --dashboard --html=report.html
@@ -935,17 +929,17 @@ pytest test_suite.py --dashboard --html=report.html
 
 <img src="https://seleniumbase.github.io/cdn/img/dash_report.jpg" alt="Dashboard Pytest HTML Report" title="Dashboard Pytest HTML Report" width="520" />
 
-If viewing pytest html reports in [Jenkins](https://www.jenkins.io/), you may need to [configure Jenkins settings](https://stackoverflow.com/a/46197356/7058266) for the html to render correctly. This is due to [Jenkins CSP changes](https://www.jenkins.io/doc/book/system-administration/security/configuring-content-security-policy/).
+如果在 [Jenkins](https://www.jenkins.io/) 中查看 pytest html 报告，你可能需要 [配置 Jenkins 设置](https://stackoverflow.com/a/46197356/7058266) 让 html 正确渲染。这是由于 [Jenkins 修改了 CSP](https://www.jenkins.io/doc/book/system-administration/security/configuring-content-security-policy/) 所致。
 
-You can also use `--junit-xml=report.xml` to get an xml report instead. Jenkins can use this file to display better reporting for your tests.
+你也可以使用 `--junit-xml=report.xml` 来生成 xml 报告。Jenkins 可借此提供更好的测试展示。
 
 ```zsh
 pytest test_suite.py --junit-xml=report.xml
 ```
 
-<h3>🔵 <code>pynose</code> Reports:</h3>
+<h3>🔵 <code>pynose</code> 报告：</h3>
 
-The `--report` option gives you a fancy report after your test suite completes.
+`--report` 选项会在测试套件完成后生成一份漂亮的报告。
 
 ```zsh
 pynose test_suite.py --report
@@ -953,11 +947,11 @@ pynose test_suite.py --report
 
 <img src="https://seleniumbase.github.io/cdn/img/nose_report.png" alt="Example pynose Report" title="Example pynose Report" width="320" />
 
-(NOTE: You can add `--show-report` to immediately display pynose reports after the test suite completes. Only use `--show-report` when running tests locally because it pauses the test run.)
+（注意：你可以加上 `--show-report` 在测试套件完成后立即显示 pynose 报告。仅推荐在本地运行时使用 `--show-report`，因为它会暂停测试运行。）
 
-<h3>🔵 <code>behave</code> Dashboard & Reports:</h3>
+<h3>🔵 <code>behave</code> 仪表盘与报告：</h3>
 
-(The [behave_bdd/](https://github.com/seleniumbase/SeleniumBase/tree/master/examples/behave_bdd) folder can be found in the [examples/](https://github.com/seleniumbase/SeleniumBase/tree/master/examples) folder.)
+（[behave_bdd/](https://github.com/seleniumbase/SeleniumBase/tree/master/examples/behave_bdd) 目录可在 [examples/](https://github.com/seleniumbase/SeleniumBase/tree/master/examples) 中找到。）
 
 ```zsh
 behave behave_bdd/features/ -D dashboard -D headless
@@ -965,23 +959,23 @@ behave behave_bdd/features/ -D dashboard -D headless
 
 <img src="https://seleniumbase.github.io/cdn/img/sb_behave_dashboard.png" title="SeleniumBase" width="520">
 
-You can also use `--junit` to get `.xml` reports for each <code translate="no">behave</code> feature. Jenkins can use these files to display better reporting for your tests.
+你也可以使用 `--junit` 为每个 <code translate="no">behave</code> 特性生成 `.xml` 报告。Jenkins 可借此提供更好的测试展示。
 
 ```zsh
 behave behave_bdd/features/ --junit -D rs -D headless
 ```
 
-<h3>🔵 Allure Reports:</h3>
+<h3>🔵 Allure 报告：</h3>
 
-See: [https://allurereport.org/docs/pytest/](https://allurereport.org/docs/pytest/)
+参见：[https://allurereport.org/docs/pytest/](https://allurereport.org/docs/pytest/)
 
-SeleniumBase no longer includes `allure-pytest` as part of installed dependencies. If you want to use it, install it first:
+SeleniumBase 不再将 `allure-pytest` 作为内置依赖。如果需要使用，请先单独安装：
 
 ```zsh
 pip install allure-pytest
 ```
 
-Now your tests can create Allure results files, which can be processed by Allure Reports.
+之后你的用例就可以生成 Allure 结果文件，并通过 Allure Reports 处理。
 
 ```zsh
 pytest test_suite.py --alluredir=allure_results
@@ -989,21 +983,21 @@ pytest test_suite.py --alluredir=allure_results
 
 --------
 
-<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> Using a Proxy Server:</h3>
+<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> 使用代理服务器：</h3>
 
-If you wish to use a proxy server for your browser tests (Chromium or Firefox), you can add `--proxy=IP_ADDRESS:PORT` as an argument on the command line.
+如果你想为浏览器测试（Chromium 或 Firefox）使用代理服务器，可在命令行加上 `--proxy=IP_ADDRESS:PORT`。
 
 ```zsh
 pytest proxy_test.py --proxy=IP_ADDRESS:PORT
 ```
 
-If the proxy server that you wish to use requires authentication, you can do the following (Chromium only):
+如果代理服务器需要认证，可以这样使用（仅 Chromium 支持）：
 
 ```zsh
 pytest proxy_test.py --proxy=USERNAME:PASSWORD@IP_ADDRESS:PORT
 ```
 
-SeleniumBase also supports SOCKS4 and SOCKS5 proxies:
+SeleniumBase 还支持 SOCKS4 与 SOCKS5 代理：
 
 ```zsh
 pytest proxy_test.py --proxy="socks4://IP_ADDRESS:PORT"
@@ -1011,30 +1005,30 @@ pytest proxy_test.py --proxy="socks4://IP_ADDRESS:PORT"
 pytest proxy_test.py --proxy="socks5://IP_ADDRESS:PORT"
 ```
 
-To make things easier, you can add your frequently-used proxies to PROXY_LIST in [proxy_list.py](https://github.com/seleniumbase/SeleniumBase/blob/master/seleniumbase/config/proxy_list.py), and then use `--proxy=KEY_FROM_PROXY_LIST` to use the IP_ADDRESS:PORT of that key.
+为了便于使用，你可以将常用代理添加到 [proxy_list.py](https://github.com/seleniumbase/SeleniumBase/blob/master/seleniumbase/config/proxy_list.py) 的 PROXY_LIST 中，然后通过 `--proxy=KEY_FROM_PROXY_LIST` 引用对应键的 IP_ADDRESS:PORT。
 
 ```zsh
 pytest proxy_test.py --proxy=proxy1
 ```
 
 
-<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> Changing the User-Agent:</h3>
+<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> 修改 User-Agent：</h3>
 
-🔵 If you wish to change the User-Agent for your browser tests (Chromium and Firefox only), you can add `--agent="USER AGENT STRING"` as an argument on the command-line.
+🔵 如果想为浏览器测试修改 User-Agent（仅 Chromium 与 Firefox），可在命令行加上 `--agent="USER AGENT STRING"`。
 
 ```zsh
 pytest user_agent_test.py --agent="Mozilla/5.0 (Nintendo 3DS; U; ; en) Version/1.7412.EU"
 ```
 
 
-<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> Handling Pop-Up Alerts:</h3>
+<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> 处理弹出框（Alert）：</h3>
 
-🔵 <code translate="no">self.accept_alert()</code> automatically waits for and accepts alert pop-ups. <code translate="no">self.dismiss_alert()</code> automatically waits for and dismisses alert pop-ups. On occasion, some methods like <code translate="no">self.click(SELECTOR)</code> might dismiss a pop-up on its own because they call JavaScript to make sure that the <code translate="no">readyState</code> of the page is <code translate="no">complete</code> before advancing. If you're trying to accept a pop-up that got dismissed this way, use this workaround: Call <code translate="no">self.find_element(SELECTOR).click()</code> instead, (which will let the pop-up remain on the screen), and then use <code translate="no">self.accept_alert()</code> to accept the pop-up (<a href="https://github.com/seleniumbase/SeleniumBase/issues/600#issuecomment-647270426">more on that here</a>). If pop-ups are intermittent, wrap code in a try/except block.
+🔵 <code translate="no">self.accept_alert()</code> 会自动等待并接受弹出框；<code translate="no">self.dismiss_alert()</code> 会自动等待并取消弹出框。某些情况下，例如 <code translate="no">self.click(SELECTOR)</code> 这类方法可能会自行关闭弹出框，因为它们会调用 JavaScript 确保页面 <code translate="no">readyState</code> 为 <code translate="no">complete</code> 后再继续。如果你需要接受被这种方式关闭的弹出框，可使用以下变通方式：调用 <code translate="no">self.find_element(SELECTOR).click()</code>（保留弹出框），然后用 <code translate="no">self.accept_alert()</code> 接受弹出框（<a href="https://github.com/seleniumbase/SeleniumBase/issues/600#issuecomment-647270426">详见这里</a>）。如果弹出框是间歇性的，可将相关代码包裹在 try/except 块中。
 
 
-<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> Building Guided Tours for Websites:</h3>
+<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> 为网站构建引导教程：</h3>
 
-🔵 Learn about <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/tour_examples/ReadMe.md">SeleniumBase Interactive Walkthroughs</a> (in the `examples/tour_examples/` folder). It's great for prototyping a website onboarding experience.
+🔵 了解 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/tour_examples/ReadMe.md">SeleniumBase 交互式引导教程</a>（位于 `examples/tour_examples/` 目录），非常适合用来快速搭建网站的新手引导。
 
 
 <a id="utilizing_advanced_features"></a>
@@ -1042,23 +1036,23 @@ pytest user_agent_test.py --agent="Mozilla/5.0 (Nintendo 3DS; U; ; en) Version/1
 --------
 
 <div></div>
-<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> Production Environments & Integrations:</h3>
+<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> 生产环境与集成：</h3>
 
 <div></div>
 <details>
-<summary> ▶️ Here are some things you can do to set up a production environment for your testing. (<b>click to expand</b>)</summary>
+<summary> ▶️ 一些可以用于搭建测试生产环境的方法。（<b>点击展开</b>）</summary>
 
 <ul>
-<li>You can set up a <a href="https://jenkins.io/" target="_blank">Jenkins</a> build server for running tests at regular intervals. For a real-world Jenkins example of headless browser automation in action, check out the <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/integrations/azure/jenkins/ReadMe.md">SeleniumBase Jenkins example on Azure</a> or the <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/integrations/google_cloud/ReadMe.md">SeleniumBase Jenkins example on Google Cloud</a>.</li>
+<li>你可以搭建 <a href="https://jenkins.io/" target="_blank">Jenkins</a> 构建服务器，按固定周期运行测试。Jenkins 上无头自动化的真实示例可参考 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/integrations/azure/jenkins/ReadMe.md">SeleniumBase Jenkins on Azure</a> 或 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/integrations/google_cloud/ReadMe.md">SeleniumBase Jenkins on Google Cloud</a>。</li>
 
-<li>You can use <a href="https://selenium.dev/documentation/en/grid/" target="_blank">the Selenium Grid</a> to scale your testing by distributing tests on several machines with parallel execution. To do this, check out the <a href="https://github.com/seleniumbase/SeleniumBase/tree/master/seleniumbase/utilities/selenium_grid">SeleniumBase selenium_grid folder</a>, which should have everything you need, including the <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/seleniumbase/utilities/selenium_grid/ReadMe.md">Selenium Grid ReadMe</a> to help you get started.</li>
+<li>你可以使用 <a href="https://selenium.dev/documentation/en/grid/" target="_blank">Selenium Grid</a> 在多台机器上分布式并行运行测试，提升测试规模。请查看 <a href="https://github.com/seleniumbase/SeleniumBase/tree/master/seleniumbase/utilities/selenium_grid">SeleniumBase 的 selenium_grid 目录</a>，其中包含你需要的一切，包括帮助你入门的 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/seleniumbase/utilities/selenium_grid/ReadMe.md">Selenium Grid ReadMe</a>。</li>
 
-<li>If you're using the <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/mysql_installation.md">SeleniumBase MySQL feature</a> to save results from tests running on a server machine, you can install <a href="https://dev.mysql.com/downloads/tools/workbench/">MySQL Workbench</a> to help you read & write from your DB more easily.</li>
+<li>如果使用 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/mysql_installation.md">SeleniumBase MySQL 功能</a> 在服务器上保存测试结果，可以安装 <a href="https://dev.mysql.com/downloads/tools/workbench/">MySQL Workbench</a> 帮助更轻松地读写数据库。</li>
 
-<li>If you're using AWS, you can set up an <a href="https://aws.amazon.com/s3/" target="_blank">Amazon S3</a> account for saving log files and screenshots from your tests. To activate this feature, modify <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/seleniumbase/config/settings.py">settings.py</a> with connection details in the S3 section, and add <code translate="no">--with-s3-logging</code> on the command-line when running your tests.</li>
+<li>如果使用 AWS，可以创建 <a href="https://aws.amazon.com/s3/" target="_blank">Amazon S3</a> 账户来保存测试日志与截图。要启用此功能，需在 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/seleniumbase/config/settings.py">settings.py</a> 的 S3 部分填写连接信息，并在运行测试时加上 <code translate="no">--with-s3-logging</code>。</li>
 </ul>
 
-Here's an example of running tests with some additional features enabled:
+启用一些附加功能后运行测试的示例：
 
 ```zsh
 pytest [YOUR_TEST_FILE.py] --with-db-reporting --with-s3-logging
@@ -1068,25 +1062,25 @@ pytest [YOUR_TEST_FILE.py] --with-db-reporting --with-s3-logging
 
 
 <a id="detailed_method_specifications"></a>
-<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> Detailed Method Specifications and Examples:</h3>
+<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> 方法详解与示例：</h3>
 
-🔵 **Navigating to a web page: (and related commands)**
+🔵 **打开网页（及相关命令）：**
 
 ```python
-self.open("https://xkcd.com/378/")  # This method opens the specified page.
+self.open("https://xkcd.com/378/")  # 打开指定页面。
 
-self.go_back()  # This method navigates the browser to the previous page.
+self.go_back()  # 返回上一页。
 
-self.go_forward()  # This method navigates the browser forward in history.
+self.go_forward()  # 在历史记录中前进。
 
-self.refresh_page()  # This method reloads the current page.
+self.refresh_page()  # 重新加载当前页面。
 
-self.get_current_url()  # This method returns the current page URL.
+self.get_current_url()  # 返回当前页面 URL。
 
-self.get_page_source()  # This method returns the current page source.
+self.get_page_source()  # 返回当前页面源码。
 ```
 
-<b>ProTip™:</b> You can use the <code translate="no">self.get_page_source()</code> method with Python's <code translate="no">find()</code> command to parse through HTML to find something specific. (For more advanced parsing, see the <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/test_parse_soup.py">BeautifulSoup example</a>.)
+<b>ProTip™：</b> 你可以将 <code translate="no">self.get_page_source()</code> 与 Python 的 <code translate="no">find()</code> 命令结合，从 HTML 中查找特定内容。（如需更高级的解析，请参考 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/test_parse_soup.py">BeautifulSoup 示例</a>。）
 
 ```python
 source = self.get_page_source()
@@ -1095,82 +1089,82 @@ head_close_tag = source.find('</head>', head_open_tag)
 everything_inside_head = source[head_open_tag+len('<head>'):head_close_tag]
 ```
 
-🔵 **Clicking:**
+🔵 **点击：**
 
-To click an element on the page:
+点击页面上的某个元素：
 
 ```python
 self.click("div#my_id")
 ```
 
-**ProTip™:** In most web browsers, you can right-click on a page and select `Inspect Element` to see the CSS selector details that you'll need to create your own scripts.
+**ProTip™：** 在大多数浏览器中，你可以右键页面并选择 `检查元素` 来查看用于编写脚本所需的 CSS 选择器细节。
 
-🔵 **Typing Text:**
+🔵 **输入文本：**
 
-<code translate="no">self.type(selector, text)</code>  # updates the text from the specified element with the specified value. An exception is raised if the element is missing or if the text field is not editable. Example:
+<code translate="no">self.type(selector, text)</code> 会用指定的值更新匹配元素的文本内容。如果元素缺失或不可编辑，会抛出异常。例如：
 
 ```python
 self.type("input#id_value", "2012")
 ```
 
-You can also use <code translate="no">self.add_text()</code> or the <a href="https://www.selenium.dev/documentation/webdriver/" target="_blank">WebDriver</a> <code translate="no">.send_keys()</code> command, but those won't clear the text box first if there's already text inside.
+你也可以使用 <code translate="no">self.add_text()</code> 或 <a href="https://www.selenium.dev/documentation/webdriver/" target="_blank">WebDriver</a> 的 <code translate="no">.send_keys()</code>，但这些方法不会先清空文本框。
 
-🔵 **Getting the text from an element on a page:**
+🔵 **获取页面元素的文本：**
 
 ```python
 text = self.get_text("header h2")
 ```
 
-🔵 **Getting the attribute value from an element on a page:**
+🔵 **获取元素的属性值：**
 
 ```python
 attribute = self.get_attribute("#comic img", "title")
 ```
 
-🔵 **Asserting existence of an element on a page within some number of seconds:**
+🔵 **在指定秒数内断言元素存在于页面：**
 
 ```python
 self.wait_for_element_present("div.my_class", timeout=10)
 ```
 
-(NOTE: You can also use: `self.assert_element_present(ELEMENT)`)
+（注意：也可以使用 `self.assert_element_present(ELEMENT)`）
 
-🔵 **Asserting visibility of an element on a page within some number of seconds:**
+🔵 **在指定秒数内断言元素在页面上可见：**
 
 ```python
 self.wait_for_element_visible("a.my_class", timeout=5)
 ```
 
-(NOTE: The short versions of that are `self.find_element(ELEMENT)` and `self.assert_element(ELEMENT)`. The `find_element()` version returns the element.)
+（注意：简短版本是 `self.find_element(ELEMENT)` 和 `self.assert_element(ELEMENT)`。其中 `find_element()` 会返回元素。）
 
-Since the line above returns the element, you can combine that with `.click()` as shown below:
+由于上述方法返回元素，你可以将其与 `.click()` 链式组合：
 
 ```python
 self.find_element("a.my_class", timeout=5).click()
 
-# But you're better off using the following statement, which does the same thing:
+# 但更建议使用下面这条等价的语句：
 
-self.click("a.my_class")  # DO IT THIS WAY!
+self.click("a.my_class")  # 推荐这样写！
 ```
 
-**ProTip™:** You can use dots to signify class names (Ex: `div.class_name`) as a simplified version of `div[class="class_name"]` within a CSS selector. 
+**ProTip™：** 你可以使用点号在 CSS 选择器中表示类名（例如：`div.class_name`），它是 `div[class="class_name"]` 的简化写法。
 
-You can also use `*=` to search for any partial value in a CSS selector as shown below:
+你也可以使用 `*=` 在 CSS 选择器中匹配任意部分值，例如：
 
 ```python
 self.click('a[name*="partial_name"]')
 ```
 
-🔵 **Asserting visibility of text inside an element on a page within some number of seconds:**
+🔵 **在指定秒数内断言元素中文本可见：**
 
 ```python
 self.assert_text("Make it so!", "div#trek div.picard div.quotes")
 self.assert_text("Tea. Earl Grey. Hot.", "div#trek div.picard div.quotes", timeout=3)
 ```
 
-(NOTE: `self.find_text(TEXT, ELEMENT)` and `self.wait_for_text(TEXT, ELEMENT)` also do this. For backwards compatibility, older method names were kept, but the default timeout may be different.)
+（注意：`self.find_text(TEXT, ELEMENT)` 与 `self.wait_for_text(TEXT, ELEMENT)` 也能完成此操作。出于向后兼容，旧方法名仍保留，但默认超时可能不同。）
 
-🔵 **Asserting Anything:**
+🔵 **任意断言：**
 
 ```python
 self.assert_true(var1 == var2)
@@ -1180,23 +1174,23 @@ self.assert_false(var1 == var2)
 self.assert_equal(var1, var2)
 ```
 
-🔵 **Useful Conditional Statements: (with creative examples)**
+🔵 **常用条件判断：（含趣味示例）**
 
-❓ `is_element_visible(selector):`  (visible on the page)
+❓ `is_element_visible(selector):`  （元素在页面上可见）
 
 ```python
 if self.is_element_visible('div#warning'):
-    print("Red Alert: Something bad might be happening!")
+    print("红色警报：可能发生了什么糟糕的事情！")
 ```
 
-❓ `is_element_present(selector):`  (present in the HTML)
+❓ `is_element_present(selector):`  （元素存在于 HTML 中）
 
 ```python
 if self.is_element_present('div#top_secret img.tracking_cookie'):
-    self.contact_cookie_monster()  # Not a real SeleniumBase method
+    self.contact_cookie_monster()  # 这并非 SeleniumBase 的真实方法
 else:
     current_url = self.get_current_url()
-    self.contact_the_nsa(url=current_url, message="Dark Zone Found")  # Not a real SeleniumBase method
+    self.contact_the_nsa(url=current_url, message="Dark Zone Found")  # 这并非 SeleniumBase 的真实方法
 ```
 
 ```python
@@ -1206,7 +1200,7 @@ def is_there_a_cloaked_klingon_ship_on_this_page():
     return False
 ```
 
-❓ `is_text_visible(text, selector):`  (text visible on element)
+❓ `is_text_visible(text, selector):`  （元素中文本可见）
 
 ```python
 if self.is_text_visible("You Shall Not Pass!", "h1"):
@@ -1215,7 +1209,7 @@ if self.is_text_visible("You Shall Not Pass!", "h1"):
 
 <div></div>
 <details>
-<summary> ▶️ Click for a longer example of <code translate="no">is_text_visible():</code></summary>
+<summary> ▶️ 点击查看 <code translate="no">is_text_visible():</code> 的更长示例</summary>
 
 ```python
 def get_mirror_universe_captain_picard_superbowl_ad(superbowl_year):
@@ -1253,62 +1247,62 @@ if self.is_link_text_visible("Stop! Hammer time!"):
     self.click_link("Stop! Hammer time!")
 ```
 
-<h3>🔵 Switching Tabs:</h3>
+<h3>🔵 切换标签页：</h3>
 
-<p>If your test opens up a new tab/window, you can switch to it. (SeleniumBase automatically switches to new tabs that don't open to <code translate="no">about:blank</code> URLs.)</p>
+<p>如果用例打开了新的标签页/窗口，可以切换过去。（SeleniumBase 会自动切换到非 <code translate="no">about:blank</code> 的新标签页。）</p>
 
 ```python
-self.switch_to_window(1)  # This switches to the new tab (0 is the first one)
+self.switch_to_window(1)  # 切换到新标签页（0 是第一个）
 ```
 
-<h3>🔵 How to handle iframes:</h3>
+<h3>🔵 如何处理 iframe：</h3>
 
-🔵 <b>iframes</b> follow the same principle as new windows: You must first switch to the iframe if you want to perform actions in there:
+🔵 <b>iframe</b> 与新窗口遵循相同的原则：必须先切入到 iframe 才能在其中执行操作：
 
 ```python
 self.switch_to_frame("iframe")
-# ... Now perform actions inside the iframe
-self.switch_to_parent_frame()  # Exit the current iframe
+# ... 在 iframe 中执行操作
+self.switch_to_parent_frame()  # 退出当前 iframe
 ```
 
-To exit from multiple iframes, use `self.switch_to_default_content()`. (If inside a single iframe, this has the same effect as `self.switch_to_parent_frame()`.)
+要从多层嵌套的 iframe 中退出，可使用 `self.switch_to_default_content()`。（如果只在单层 iframe 内，效果与 `self.switch_to_parent_frame()` 相同。）
 
 ```python
 self.switch_to_frame('iframe[name="frame1"]')
 self.switch_to_frame('iframe[name="frame2"]')
-# ... Now perform actions inside the inner iframe
-self.switch_to_default_content()  # Back to the main page
+# ... 在内层 iframe 中执行操作
+self.switch_to_default_content()  # 回到主页面
 ```
 
-🔵 You can also use a context manager to act inside iframes:
+🔵 你也可以使用上下文管理器在 iframe 内操作：
 
 ```python
 with self.frame_switch("iframe"):
-    # ... Now perform actions while inside the code block
-# You have left the iframe
+    # ... 在代码块内执行操作
+# 离开 iframe
 ```
 
-This also works with nested iframes:
+也支持嵌套 iframe：
 
 ```python
 with self.frame_switch('iframe[name="frame1"]'):
     with self.frame_switch('iframe[name="frame2"]'):
-        # ... Now perform actions while inside the code block
-    # You are now back inside the first iframe
-# You have left all the iframes
+        # ... 在代码块内执行操作
+    # 现在回到第一个 iframe 中
+# 已经离开所有 iframe
 ```
 
-<h3>🔵 How to execute custom jQuery scripts:</h3>
+<h3>🔵 如何执行自定义 jQuery 脚本：</h3>
 
-<p>jQuery is a powerful JavaScript library that allows you to perform advanced actions in a web browser.
-If the web page you're on already has jQuery loaded, you can start executing jQuery scripts immediately.
-You'd know this because the web page would contain something like the following in the HTML:</p>
+<p>jQuery 是强大的 JavaScript 库，可以让你在浏览器中执行高级操作。
+如果当前页面已加载 jQuery，你可以直接执行 jQuery 脚本。
+要确认这一点，可在 HTML 中查找类似的标签：</p>
 
 ```html
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.3/jquery.min.js"></script>
 ```
 
-🔵 It's OK if you want to use jQuery on a page that doesn't have it loaded yet. To do so, run the following command first:
+🔵 即使页面尚未加载 jQuery，也可以使用它，先调用以下命令即可：
 
 ```python
 self.activate_jquery()
@@ -1316,41 +1310,41 @@ self.activate_jquery()
 
 <div></div>
 <details>
-<summary> ▶️ Here are some examples of using jQuery in your scripts. (<b>click to expand</b>)</summary>
+<summary> ▶️ 在脚本中使用 jQuery 的若干示例。（<b>点击展开</b>）</summary>
 
 ```python
-self.execute_script("jQuery, window.scrollTo(0, 600)")  # Scrolling the page
+self.execute_script("jQuery, window.scrollTo(0, 600)")  # 滚动页面
 
-self.execute_script("jQuery('#annoying-widget').hide()")  # Hiding elements on a page
+self.execute_script("jQuery('#annoying-widget').hide()")  # 隐藏页面元素
 
-self.execute_script("jQuery('#hidden-widget').show(0)")  # Showing hidden elements on a page
+self.execute_script("jQuery('#hidden-widget').show(0)")  # 显示页面隐藏元素
 
-self.execute_script("jQuery('#annoying-button a').remove()")  # Removing elements on a page
+self.execute_script("jQuery('#annoying-button a').remove()")  # 移除页面元素
 
-self.execute_script("jQuery('%s').mouseover()" % (mouse_over_item))  # Mouse-over elements on a page
+self.execute_script("jQuery('%s').mouseover()" % (mouse_over_item))  # 鼠标悬停元素
 
-self.execute_script("jQuery('input#the_id').val('my_text')")  # Fast text input on a page
+self.execute_script("jQuery('input#the_id').val('my_text')")  # 快速输入文本
 
-self.execute_script("jQuery('div#dropdown a.link').click()")  # Click elements on a page
+self.execute_script("jQuery('div#dropdown a.link').click()")  # 点击页面元素
 
-self.execute_script("return jQuery('div#amazing')[0].text")  # Returns the css "text" of the element given
+self.execute_script("return jQuery('div#amazing')[0].text")  # 返回元素的 css "text"
 
-self.execute_script("return jQuery('textarea')[2].value")  # Returns the css "value" of the 3rd textarea element on the page
+self.execute_script("return jQuery('textarea')[2].value")  # 返回页面中第 3 个 textarea 的 css "value"
 ```
 
-(Most of the above commands can be done directly with built-in SeleniumBase methods.)
+（以上大部分操作都可以直接通过内置的 SeleniumBase 方法完成。）
 
 </details>
 
-<h3>🔵 How to handle a restrictive CSP:</h3>
+<h3>🔵 如何处理严格的 CSP：</h3>
 
-❗ Some websites have a restrictive [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP) to prevent users from loading jQuery and other external libraries onto their websites. If you need to use jQuery or another JS library on those websites, add `--disable-csp` as a `pytest` command-line option to load a Chromium extension that bypasses the CSP.
+❗ 部分网站设置了严格的 [内容安全策略 CSP](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP)，阻止用户加载 jQuery 等外部库。如果你需要在这些网站上使用 jQuery 或其它 JS 库，可在 `pytest` 命令行加上 `--disable-csp`，加载一个绕过 CSP 的 Chromium 扩展。
 
-<h3>🔵 More JavaScript fun:</h3>
+<h3>🔵 更多 JavaScript 玩法：</h3>
 
 <div></div>
 <details>
-<summary> ▶️ In this example, JavaScript creates a referral button on a page, which is then clicked. (<b>click to expand</b>)</summary>
+<summary> ▶️ 此示例使用 JavaScript 在页面创建一个推荐按钮，然后点击它。（<b>点击展开</b>）</summary>
 
 ```python
 start_page = "https://xkcd.com/465/"
@@ -1358,16 +1352,16 @@ destination_page = "https://github.com/seleniumbase/SeleniumBase"
 self.open(start_page)
 referral_link = '''<a class='analytics test' href='%s'>Free-Referral Button!</a>''' % destination_page
 self.execute_script('''document.body.innerHTML = \"%s\"''' % referral_link)
-self.click("a.analytics")  # Clicks the generated button
+self.click("a.analytics")  # 点击生成的按钮
 ```
 
-(Due to popular demand, this traffic generation example has been included in SeleniumBase with the <code translate="no">self.generate_referral(start_page, end_page)</code> and the <code translate="no">self.generate_traffic(start_page, end_page, loops)</code> methods.)
+（应大众需求，该流量生成示例已通过 <code translate="no">self.generate_referral(start_page, end_page)</code> 与 <code translate="no">self.generate_traffic(start_page, end_page, loops)</code> 方法集成进 SeleniumBase。）
 
 </details>
 
-<h3>🔵 How to use deferred asserts:</h3>
+<h3>🔵 如何使用 Deferred Asserts（延迟断言）：</h3>
 
-<p>Let's say you want to verify multiple different elements on a web page in a single test, but you don't want the test to fail until you verified several elements at once so that you don't have to rerun the test to find more missing elements on the same page. That's where deferred asserts come in. Here's an example:</p>
+<p>假设你想在一个用例中验证页面上的多个不同元素，又不希望测试在第一次失败时就立刻终止——这样你就可以一次性发现页面上多个缺失元素，而不必反复重跑用例。这正是延迟断言的用途。例如：</p>
 
 ```python
 from seleniumbase import BaseCase
@@ -1378,22 +1372,22 @@ class DeferredAssertTests(BaseCase):
         self.open("https://xkcd.com/993/")
         self.wait_for_element("#comic")
         self.deferred_assert_element('img[alt="Brand Identity"]')
-        self.deferred_assert_element('img[alt="Rocket Ship"]')  # Will Fail
+        self.deferred_assert_element('img[alt="Rocket Ship"]')  # 会失败
         self.deferred_assert_element("#comicmap")
-        self.deferred_assert_text("Fake Item", "ul.comicNav")  # Will Fail
+        self.deferred_assert_text("Fake Item", "ul.comicNav")  # 会失败
         self.deferred_assert_text("Random", "ul.comicNav")
-        self.deferred_assert_element('a[name="Super Fake !!!"]')  # Will Fail
+        self.deferred_assert_element('a[name="Super Fake !!!"]')  # 会失败
         self.deferred_assert_exact_text("Brand Identity", "#ctitle")
-        self.deferred_assert_exact_text("Fake Food", "#comic")  # Will Fail
+        self.deferred_assert_exact_text("Fake Food", "#comic")  # 会失败
         self.process_deferred_asserts()
 ```
 
-<code translate="no">deferred_assert_element()</code> and <code translate="no">deferred_assert_text()</code> will save any exceptions that would be raised.
-To flush out all the failed deferred asserts into a single exception, make sure to call <code translate="no">self.process_deferred_asserts()</code> at the end of your test method. If your test hits multiple pages, you can call <code translate="no">self.process_deferred_asserts()</code> before navigating to a new page so that the screenshot from your log files matches the URL where the deferred asserts were made.
+<code translate="no">deferred_assert_element()</code> 与 <code translate="no">deferred_assert_text()</code> 会保存所有原本会被抛出的异常。
+要在用例最后将所有失败的延迟断言以单条异常的形式抛出，请记得在用例方法末尾调用 <code translate="no">self.process_deferred_asserts()</code>。如果你的用例跨越多个页面，可以在跳转新页面前调用 <code translate="no">self.process_deferred_asserts()</code>，确保日志截图与延迟断言所在的 URL 对应。
 
-<h3>🔵 How to access raw <a href="https://www.selenium.dev/documentation/webdriver/" target="_blank">WebDriver</a>:</h3>
+<h3>🔵 如何访问原生 <a href="https://www.selenium.dev/documentation/webdriver/" target="_blank">WebDriver</a>：</h3>
 
-<p>If you need access to any commands that come with standard <a href="https://www.selenium.dev/documentation/webdriver/" target="_blank">WebDriver</a>, you can call them directly like this:</p>
+<p>如果你需要访问标准 <a href="https://www.selenium.dev/documentation/webdriver/" target="_blank">WebDriver</a> 的命令，可以这样直接调用：</p>
 
 ```python
 self.driver.delete_all_cookies()
@@ -1401,30 +1395,30 @@ capabilities = self.driver.capabilities
 self.driver.find_elements("partial link text", "GitHub")
 ```
 
-(In general, you'll want to use the SeleniumBase versions of methods when available.)
+（一般来说，应优先使用 SeleniumBase 提供的等价方法。）
 
-<h3>🔵 How to retry failing tests automatically:</h3>
+<h3>🔵 如何自动重试失败的用例：</h3>
 
-<p>You can use <code translate="no">pytest --reruns=NUM</code> to retry failing tests that many times. Add <code translate="no">--reruns-delay=SECONDS</code> to wait that many seconds between retries. Example:</p>
+<p>你可以使用 <code translate="no">pytest --reruns=NUM</code> 让失败用例重试指定次数。再加上 <code translate="no">--reruns-delay=SECONDS</code> 可在每次重试之间等待相应秒数。例如：</p>
 
 ```zsh
 pytest --reruns=1 --reruns-delay=1
 ```
 
-<p>You can use the <code translate="no">@retry_on_exception()</code> decorator to retry failing methods. (First import: <code translate="no">from seleniumbase import decorators</code>). To learn more about SeleniumBase decorators, <a href="https://github.com/seleniumbase/SeleniumBase/tree/master/seleniumbase/common">click here</a>.</p>
+<p>你也可以使用 <code translate="no">@retry_on_exception()</code> 装饰器来重试失败的方法。（先导入：<code translate="no">from seleniumbase import decorators</code>）。要了解更多 SeleniumBase 装饰器，<a href="https://github.com/seleniumbase/SeleniumBase/tree/master/seleniumbase/common">点击这里</a>。</p>
 
 --------
 
-> "Catch bugs in QA before deploying code to Production!"
+> "在代码部署到生产环境之前，先在 QA 阶段抓出 Bug！"
 
 <p align="left"><a href="https://seleniumbase.io/error_page" target="_blank"><img src="https://seleniumbase.github.io/cdn/gif/error_page.gif" alt="Catch bugs in QA before deploying code to Production!" title="Catch bugs in QA before deploying code to Production!" /></a></p>
 
 --------
 
-<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> Wrap-Up</h3>
+<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> 结语</h3>
 
 <p>
-<div><b>If you see something, say something!</b></div>
+<div><b>看到问题，请大胆反馈！</b></div>
 <div><a href="https://github.com/seleniumbase/SeleniumBase/issues?q=is%3Aissue+is%3Aclosed"><img src="https://img.shields.io/github/issues-closed-raw/seleniumbase/SeleniumBase.svg?color=22BB88" title="Closed Issues" /></a> <a href="https://github.com/seleniumbase/SeleniumBase/pulls?q=is%3Apr+is%3Aclosed"><img src="https://img.shields.io/github/issues-pr-closed/seleniumbase/SeleniumBase.svg?logo=github&logoColor=white&color=22BB99" title="Closed Pull Requests" /></a></div>
 </p>
 

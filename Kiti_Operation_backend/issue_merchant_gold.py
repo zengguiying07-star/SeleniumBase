@@ -1,0 +1,396 @@
+"""Kiti 运营后台 - 单笔发放币商金币脚本.
+
+路径: 支付 & 货币相关 → 货币管理 → 货币发放 → 单笔发放
+
+运行示例:
+python -m pytest examples/Kiti_Operation_backend/issue_merchant_gold.py --headed -s --data="id=100019417,amount=1000"
+"""
+
+import base64
+import re
+import time
+
+from issue_params import get_issue_params
+from seleniumbase import BaseCase
+
+BaseCase.main(__name__, __file__)
+
+
+class KitiIssueMerchantGoldTest(BaseCase):
+    URL = "https://operation-manage.test.4dim.ai/#/welcome?disable_sso=true"
+    USERNAME = "hemanning"
+    PASSWORD = "123456"
+    MAX_RETRY = 6
+
+    BUY_CHANNEL = "测试"
+    OP_TITLE = "后台发放"
+    CURRENCY_TYPE = "币商金币"
+    CHANGE_TYPE = "增加"
+    CURRENCY_ISSUE_URL = (
+        "https://operation-manage.test.4dim.ai/"
+        "#/wallet/recharge-and-coin/gold-transaction-task"
+    )
+
+    _DLG_CSS = 'div[role="dialog"][aria-label="单笔发放"]'
+
+    def _ocr_captcha(self, data_url):
+        import ddddocr  # type: ignore
+
+        if not hasattr(self, "_ocr"):
+            self._ocr = ddddocr.DdddOcr(show_ad=False)
+        match = re.match(r"data:image/[^;]+;base64,(.*)", data_url)
+        if not match:
+            return ""
+        text = self._ocr.classification(base64.b64decode(match.group(1)))
+        return re.sub(r"[^A-Za-z0-9]", "", text or "")
+
+    def _read_message_text(self):
+        selectors = [
+            ".el-message__content",
+            ".el-message-box__content",
+            ".el-form-item__error",
+            ".el-notification__content",
+        ]
+        texts = []
+        for selector in selectors:
+            try:
+                if self.is_element_present(selector):
+                    for el in self.find_elements(selector):
+                        txt = el.text.strip()
+                        if txt:
+                            texts.append(txt)
+            except Exception:
+                pass
+        return texts
+
+    def _wait_login_result(self, timeout=8):
+        markers = [".sidebar-container", ".app-wrapper", ".app-main", ".navbar"]
+        deadline = time.time() + timeout
+        messages = []
+        while time.time() < deadline:
+            url = self.get_current_url()
+            current_messages = self._read_message_text()
+            if current_messages:
+                messages.extend(current_messages)
+            for msg in current_messages:
+                if "验证码" in msg or "captcha" in msg.lower():
+                    return "captcha", msg
+                if any(
+                    key in msg
+                    for key in (
+                        "账号或密码",
+                        "用户名或密码",
+                        "密码错误",
+                        "账号不存在",
+                        "用户不存在",
+                        "禁用",
+                        "锁定",
+                        "无权",
+                    )
+                ):
+                    return "account", msg
+            for marker in markers:
+                if self.is_element_present(marker):
+                    return "success", url
+            if "/login" not in url and "welcome" not in url:
+                return "success", url
+            time.sleep(0.4)
+        return "unknown", "; ".join(messages) or "无明确提示"
+
+    def _login(self):
+        self.open(self.URL)
+        self.sleep(1.0)
+        if self.is_element_present(".sidebar-container") and not self.is_element_present(
+            'input[placeholder="账号"]'
+        ):
+            print(f"[INFO] 检测到已登录会话，跳过登录: {self.get_current_url()}")
+            return
+
+        self.wait_for_element_present('input[placeholder="账号"]', timeout=45)
+        self.wait_for_element_visible('input[placeholder="账号"]', timeout=15)
+        username_sel = 'input[placeholder="账号"]'
+        password_sel = 'input[placeholder="密码"]'
+        captcha_sel = 'input[placeholder="请输入验证码"]'
+        captcha_img_sel = "div.captcha-area img"
+        login_btn_sel = "button.el-button--primary"
+
+        self.type(username_sel, self.USERNAME)
+        self.type(password_sel, self.PASSWORD)
+        print(f"[INFO] 已填写账号 [{self.USERNAME}] / 密码 [{'*' * len(self.PASSWORD)}]")
+
+        for attempt in range(1, self.MAX_RETRY + 1):
+            if self.is_element_present(".sidebar-container") and not self.is_element_present(
+                username_sel
+            ):
+                print(f"[PASS] 已登录（重试前检测）: {self.get_current_url()}")
+                return
+            if not self.is_element_present(captcha_img_sel):
+                self.wait_for_element_visible(username_sel, timeout=10)
+                self.wait_for_element_visible(captcha_img_sel, timeout=10)
+
+            code = self._ocr_captcha(self.get_attribute(captcha_img_sel, "src"))
+            print(f"[INFO] 第 {attempt} 次识别验证码: {code!r}")
+            if not code or len(code) < 4:
+                self.click(captcha_img_sel)
+                self.sleep(1.0)
+                continue
+
+            self.clear(captcha_sel)
+            self.type(captcha_sel, code)
+            self.click(login_btn_sel)
+            status, info = self._wait_login_result(timeout=8)
+            print(f"[INFO] 第 {attempt} 次提交结果: status={status}, info={info!r}")
+
+            if self.is_element_present(".sidebar-container") and not self.is_element_present(
+                username_sel
+            ):
+                print(f"[PASS] 登录成功（DOM 侧栏）: {self.get_current_url()}")
+                return
+            if status == "success":
+                print(f"[PASS] 登录成功！URL: {self.get_current_url()}")
+                return
+            if status == "captcha":
+                if self.is_element_present(captcha_img_sel):
+                    self.click(captcha_img_sel)
+                self.sleep(1.0)
+                continue
+            if status == "account":
+                self.fail(f"登录失败（账号/密码相关）：{info}")
+
+            if self.is_element_present(captcha_img_sel):
+                self.click(captcha_img_sel)
+            self.sleep(1.0)
+
+        self.fail(f"重试 {self.MAX_RETRY} 次后仍未登录成功。")
+
+    def _click_sidebar_text(self, text, timeout=10):
+        js = r"""
+        const target = arguments[0].replace(/\s+/g, ' ').trim();
+        const norm = s => (s || '').replace(/\s+/g, ' ').trim();
+        const root = document.querySelector('.sidebar-container');
+        if (!root) return {ok:false, reason:'no sidebar'};
+        const spans = root.querySelectorAll('span');
+        let hit = null;
+        for (const sp of spans) {
+            if (norm(sp.textContent) === target) { hit = sp; break; }
+        }
+        if (!hit) return {ok:false, reason:'no exact match', target};
+        let cur = hit, click = hit;
+        for (let i = 0; i < 6 && cur; i++) {
+            if (cur.classList && (
+                cur.classList.contains('el-sub-menu__title') ||
+                cur.classList.contains('el-menu-item'))) { click = cur; break; }
+            if (cur.tagName === 'A') { click = cur; break; }
+            cur = cur.parentElement;
+        }
+        click.scrollIntoView({block: 'center'});
+        click.click();
+        return {ok: true, text: norm(hit.textContent)};
+        """
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            ret = self.execute_script(js, text)
+            if ret and ret.get("ok"):
+                print(f"[CLICK] sidebar -> {ret.get('text')!r}")
+                return
+            time.sleep(0.4)
+        self.fail(f"sidebar 未找到精确匹配 {text!r} 的菜单")
+
+    def _wait_single_issue_dialog(self, timeout=25):
+        self.wait_for_element_present(self._DLG_CSS, timeout=timeout)
+
+    def _click_el_select_by_label_in_dialog(self, label):
+        js = """
+        const labelNeed = arguments[0];
+        const dlg = document.querySelector('div[role="dialog"][aria-label="单笔发放"]');
+        if (!dlg) return {ok:false, reason:'no dialog'};
+        const items = dlg.querySelectorAll('.el-form-item');
+        for (const item of items) {
+            const lab = item.querySelector('label.el-form-item__label');
+            if (!lab) continue;
+            const lt = (lab.textContent || '').replace(/\\s+/g, '').trim();
+            const need = labelNeed.replace(/\\s+/g, '');
+            if (!lt.includes(need) && !need.includes(lt)) continue;
+            const wrap = item.querySelector('.el-select .el-select__wrapper')
+                || item.querySelector('.el-select');
+            if (wrap) { wrap.scrollIntoView({block: 'center'}); wrap.click(); return {ok: true}; }
+        }
+        return {ok: false};
+        """
+        ret = self.execute_script(js, label)
+        if not ret or not ret.get("ok"):
+            self.fail(f"弹窗内未找到「{label}」下拉")
+
+    def _click_select_option(self, option_text, timeout=10, required=True):
+        js = """
+        const want = arguments[0];
+        const items = document.querySelectorAll('li[role="option"], .el-select-dropdown__item');
+        for (const li of items) {
+            if (li.offsetParent === null) continue;
+            const t = (li.innerText || '').replace(/\\s+/g, ' ').trim();
+            if (t === want || t.includes(want)) { li.click(); return {ok: true}; }
+        }
+        return {ok: false};
+        """
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            ret = self.execute_script(js, option_text)
+            if ret and ret.get("ok"):
+                self.sleep(0.35)
+                return True
+            time.sleep(0.2)
+        if required:
+            self.fail(f"未找到下拉选项: {option_text!r}")
+        return False
+
+    def _pick_el_select_in_dialog(self, label, option_text):
+        self._click_el_select_by_label_in_dialog(label)
+        self._click_select_option(option_text)
+        print(f"[INFO] 已选择 {label}: {option_text}")
+
+    def _set_dialog_input_by_label(self, label_substr, value):
+        js = """
+        const need = arguments[0];
+        const val = String(arguments[1]);
+        const dlg = document.querySelector('div[role="dialog"][aria-label="单笔发放"]');
+        if (!dlg) return {ok:false};
+        for (const item of dlg.querySelectorAll('.el-form-item')) {
+            const lab = item.querySelector('label.el-form-item__label');
+            if (!lab) continue;
+            if (!(lab.textContent || '').includes(need)) continue;
+            const inp = item.querySelector('.el-input-number input')
+                || item.querySelector('input.el-input__inner')
+                || item.querySelector('input');
+            if (!inp) return {ok:false};
+            inp.focus();
+            inp.value = '';
+            inp.dispatchEvent(new Event('input', {bubbles: true}));
+            inp.value = val;
+            inp.dispatchEvent(new Event('input', {bubbles: true}));
+            inp.dispatchEvent(new Event('change', {bubbles: true}));
+            inp.blur();
+            return {ok:true};
+        }
+        return {ok:false};
+        """
+        ret = self.execute_script(js, label_substr, value)
+        return bool(ret and ret.get("ok"))
+
+    def _try_fill_change_amount(self, amount):
+        return self._set_dialog_input_by_label("变动数额", amount)
+
+    def _switch_to_single_issue_tab(self):
+        self.wait_for_element_visible(".app-main", timeout=20)
+        self.sleep(1.0)
+        js = r"""
+        const want = '单笔发放';
+        const roots = document.querySelectorAll('.app-main, .main-container, main');
+        const pool = roots.length ? [...roots] : [document.body];
+        for (const root of pool) {
+            const btns = root.querySelectorAll('button, span.el-button, .el-button');
+            for (const b of btns) {
+                const t = (b.innerText || '').replace(/\s+/g, ' ').trim();
+                if (t !== want && !t.includes(want)) continue;
+                let el = b;
+                if (b.tagName === 'SPAN' && b.closest('button')) el = b.closest('button');
+                if (el.offsetParent === null) continue;
+                el.click();
+                return {ok: true};
+            }
+        }
+        return {ok: false};
+        """
+        for _ in range(5):
+            ret = self.execute_script(js)
+            if ret and ret.get("ok"):
+                self.sleep(2.0)
+                if self.is_element_present(self._DLG_CSS):
+                    return
+            self.sleep(1.0)
+        self.fail("未找到「单笔发放」入口按钮或弹窗未打开")
+
+    def _fill_or_pick_in_dialog(self, label, value):
+        js_has_select = """
+        const labelNeed = arguments[0];
+        const dlg = document.querySelector('div[role="dialog"][aria-label="单笔发放"]');
+        if (!dlg) return false;
+        for (const item of dlg.querySelectorAll('.el-form-item')) {
+            const lab = item.querySelector('label.el-form-item__label');
+            if (!lab) continue;
+            if (!(lab.textContent || '').includes(labelNeed)) continue;
+            return !!item.querySelector('.el-select');
+        }
+        return false;
+        """
+        if self.execute_script(js_has_select, label):
+            self._click_el_select_by_label_in_dialog(label)
+            self._click_select_option(value)
+            return
+        if not self._set_dialog_input_by_label(label, value):
+            self.fail(f"弹窗内无「{label}」输入项")
+
+    def _fill_single_issue_form(self, target_user_id, amount):
+        self._wait_single_issue_dialog()
+        obj_sel = (
+            f'{self._DLG_CSS} input.el-input__inner[placeholder*="用户/币商/团队"]'
+        )
+        self.wait_for_element_visible(obj_sel, timeout=10)
+        self.clear(obj_sel)
+        self.type(obj_sel, target_user_id)
+        self._click_select_option(target_user_id, timeout=3, required=False)
+
+        self._pick_el_select_in_dialog("货币类型", self.CURRENCY_TYPE)
+        self._pick_el_select_in_dialog("货币增减", self.CHANGE_TYPE)
+        self._fill_or_pick_in_dialog("买入渠道", self.BUY_CHANNEL)
+        print(f"[INFO] 已设置 买入渠道: {self.BUY_CHANNEL}")
+        if not self._try_fill_change_amount(amount):
+            print("[WARN] 未检测到「变动数额」字段，已跳过。")
+        if not self._set_dialog_input_by_label("操作标题", self.OP_TITLE):
+            self.fail("未能填写「操作标题」")
+
+    def _click_confirm(self):
+        btn_css = f"{self._DLG_CSS} footer button.el-button--primary"
+        if self.is_element_present(btn_css):
+            self.js_click(btn_css)
+            return
+        self.fail("未找到弹窗「确认」按钮")
+
+    def test_issue_merchant_gold_single(self):
+        target_user_id, amount = get_issue_params(
+            self.data, "issue_merchant_gold.py"
+        )
+        self._login()
+        self.wait_for_element_visible(".sidebar-container", timeout=15)
+
+        self._click_sidebar_text("支付 & 货币相关")
+        self._click_sidebar_text("货币管理")
+
+        href_sel = 'a[href="#/wallet/recharge-and-coin/gold-transaction-task"]'
+        if self.is_element_visible(href_sel):
+            self.js_click(href_sel)
+        else:
+            self._click_sidebar_text("货币发放")
+        self.sleep(2.0)
+        if "gold-transaction-task" not in self.get_current_url():
+            self.open(self.CURRENCY_ISSUE_URL)
+            self.sleep(2.0)
+
+        self._switch_to_single_issue_tab()
+        self._wait_single_issue_dialog()
+        print(f"[INFO] 发放对象: {target_user_id}，变动数额={amount}")
+        self._fill_single_issue_form(target_user_id, amount)
+        self._click_confirm()
+        self.sleep(2.0)
+
+        msgs = self._read_message_text()
+        print(f"[INFO] 提交后页面消息: {msgs}")
+        success = any(
+            ("成功" in m)
+            or ("提交" in m)
+            or ("已发放" in m)
+            or (m.strip().lower() == "success")
+            for m in msgs
+        )
+        if not success:
+            self.fail(f"未识别到发放成功提示，当前消息: {msgs}")
+        print("[PASS] 发放币商金币流程执行成功")

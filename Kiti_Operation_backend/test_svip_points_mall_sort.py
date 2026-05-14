@@ -1,0 +1,915 @@
+"""Kiti 运营后台 - SVIP 积分商城排序功能验证.
+
+运行示例:
+python -m pytest Kiti_Operation_backend/test_svip_points_mall_sort.py --headed -s
+"""
+
+import time
+
+from login_flow import KitiLoginFlowTest
+from seleniumbase import BaseCase
+from selenium.webdriver.common.action_chains import ActionChains
+
+BaseCase.main(__name__, __file__)
+KitiLoginFlowTest.__test__ = False
+
+
+class KitiSvipPointsMallSortTest(KitiLoginFlowTest):
+    __test__ = True
+    test_login_only = None
+
+    MALL_URL = (
+        "https://operation-manage.test.4dim.ai/"
+        "#/svip-point-mall"
+    )
+    _DIALOG_SELECTOR = 'div[role="dialog"]'
+
+    def _login(self):
+        last_error = None
+        for attempt in range(1, 3):
+            try:
+                super()._login()
+                return
+            except Exception as exc:
+                last_error = exc
+                print(f"[WARN] 登录流程第 {attempt} 次失败，准备重试: {exc!r}")
+                self.open(self.URL)
+                self.sleep(3.0)
+        raise last_error
+
+    def _click_sidebar_text(self, text, timeout=10):
+        js = r"""
+        const target = arguments[0].replace(/\s+/g, ' ').trim();
+        const norm = s => (s || '').replace(/\s+/g, ' ').trim();
+        const compact = s => norm(s).replace(/\s+/g, '');
+        const root = document.querySelector('.sidebar-container');
+        if (!root) return {ok:false, reason:'no sidebar'};
+        const spans = root.querySelectorAll('span, a, li, .el-menu-item, .el-sub-menu__title');
+        const candidates = [];
+        for (const sp of spans) {
+            const txt = norm(sp.textContent);
+            const cTxt = compact(txt).toLowerCase();
+            const cTarget = compact(target).toLowerCase();
+            if (txt === target || cTxt === cTarget || cTxt.includes(cTarget)) {
+                candidates.push({node: sp, text: txt});
+            }
+        }
+        candidates.sort((a, b) => a.text.length - b.text.length);
+        const hit = candidates.length ? candidates[0].node : null;
+        if (!hit) return {ok:false, reason:'no exact match', target};
+        let cur = hit, click = hit.closest && hit.closest('a[href]');
+        if (!click) click = hit;
+        for (let i = 0; i < 6 && cur; i++) {
+            if (cur.tagName === 'A') { click = cur; break; }
+            if (cur.classList && (
+                cur.classList.contains('el-sub-menu__title') ||
+                cur.classList.contains('el-menu-item'))) { click = cur; break; }
+            cur = cur.parentElement;
+        }
+        click.scrollIntoView({block: 'center'});
+        click.click();
+        return {ok: true, text: norm(hit.textContent)};
+        """
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            ret = self.execute_script(js, text)
+            if ret and ret.get("ok"):
+                print(f"[CLICK] sidebar -> {ret.get('text')!r}")
+                return True
+            time.sleep(0.4)
+        return False
+
+    def _sidebar_items(self):
+        return self.execute_script(
+            r"""
+            const root = document.querySelector('.sidebar-container');
+            if (!root) return [];
+            const nodes = root.querySelectorAll('a, li, span, .el-menu-item');
+            const seen = new Set();
+            const out = [];
+            for (const node of nodes) {
+                if (node.offsetParent === null) continue;
+                const text = (node.innerText || node.textContent || '')
+                    .replace(/\s+/g, ' ').trim();
+                if (!text || seen.has(text)) continue;
+                seen.add(text);
+                out.push({text, href: node.getAttribute('href') || ''});
+            }
+            return out;
+            """
+        )
+
+    def _open_svip_points_mall(self):
+        for text in ("用户管理", "SVIP 管理"):
+            self._click_sidebar_text(text, timeout=4)
+            self.sleep(0.6)
+
+        if not self._click_sidebar_text("SVIP积分商城", timeout=8):
+            print(f"[INFO] 当前可见侧边栏项: {self._sidebar_items()}")
+            self.fail("未找到「SVIP积分商城」菜单项。")
+        self.sleep(2.0)
+
+        if "svip-point-mall" not in self.get_current_url():
+            self.open(self.MALL_URL)
+            self.sleep(2.0)
+
+        self.wait_for_element_visible(".app-main", timeout=20)
+        if "svip-point-mall" in self.get_current_url():
+            return
+        page_text = self.get_text(".app-main")
+        if "SVIP" not in page_text.upper() or "积分商城" not in page_text:
+            print(f"[INFO] 当前 URL: {self.get_current_url()}")
+            print(f"[INFO] 当前可见侧边栏项: {self._sidebar_items()}")
+            self.fail("未进入「SVIP积分商城」页面，请检查菜单路径或路由。")
+
+    def _click_visible_text(self, text, timeout=10, root_selector=".app-main"):
+        js = r"""
+        const rootSelector = arguments[0];
+        const want = arguments[1].replace(/\s+/g, ' ').trim();
+        const root = document.querySelector(rootSelector) || document.body;
+        const nodes = root.querySelectorAll('button, span, a, div[role="button"]');
+        for (const node of nodes) {
+            if (node.offsetParent === null) continue;
+            const txt = (node.innerText || node.textContent || '')
+                .replace(/\s+/g, ' ').trim();
+            if (txt !== want && !txt.includes(want)) continue;
+            const clickable = node.closest('button,a,[role="button"]') || node;
+            clickable.scrollIntoView({block: 'center'});
+            clickable.click();
+            return {ok:true, text: txt};
+        }
+        return {ok:false};
+        """
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            ret = self.execute_script(js, root_selector, text)
+            if ret and ret.get("ok"):
+                print(f"[CLICK] {text}: {ret.get('text')!r}")
+                return True
+            time.sleep(0.3)
+        return False
+
+    def _visible_text_snapshot(self):
+        return self.execute_script(
+            r"""
+            const root = document.querySelector('.app-main') || document.body;
+            const text = (root.innerText || '').replace(/\s+/g, ' ').trim();
+            const buttons = [...root.querySelectorAll('button, a, span.el-button, .el-button')]
+                .filter(n => n.offsetParent !== null)
+                .map(n => (n.innerText || n.textContent || '').replace(/\s+/g, ' ').trim())
+                .filter(Boolean);
+            return {text, buttons};
+            """
+        )
+
+    def _wait_region_sort_workspace(self):
+        if not self._is_region_sort_workspace_loaded():
+            if not self._click_region_sort_entry(timeout=8):
+                snapshot = self._visible_text_snapshot()
+                print(f"[INFO] 页面文本快照: {snapshot.get('text', '').encode('unicode_escape')}")
+                print(f"[INFO] 可见按钮: {snapshot.get('buttons', [])}")
+                self.fail("未找到「地区排序」页签或入口。")
+
+        deadline = time.time() + 15
+        while time.time() < deadline:
+            if self._is_region_sort_workspace_loaded():
+                return
+            time.sleep(0.5)
+        self.fail("地区排序工作台未加载完成。")
+
+    def _is_region_sort_workspace_loaded(self):
+        return bool(
+            self.execute_script(
+                """
+                const root = document.querySelector('.app-main') || document.body;
+                const text = (root.innerText || '').replace(/\\s+/g, ' ').trim();
+                return text.includes('地区排序工作台') && text.includes('保存地区排序');
+                """
+            )
+        )
+
+    def _click_region_sort_entry(self, timeout=8):
+        js = r"""
+        const root = document.querySelector('.app-main') || document.body;
+        const nodes = root.querySelectorAll('button, span, a, div[role="button"]');
+        for (const node of nodes) {
+            if (node.offsetParent === null) continue;
+            const txt = (node.innerText || node.textContent || '')
+                .replace(/\s+/g, ' ').trim();
+            if (txt !== '地区排序' && txt !== '去商品排序' && txt !== '去地区排序') continue;
+            const clickable = node.closest('button,a,[role="button"]') || node;
+            clickable.scrollIntoView({block: 'center'});
+            clickable.click();
+            return {ok:true, text: txt};
+        }
+        return {ok:false};
+        """
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            ret = self.execute_script(js)
+            if ret and ret.get("ok"):
+                print(f"[CLICK] 地区排序入口: {ret.get('text')!r}")
+                return True
+            time.sleep(0.3)
+        return False
+
+    def _region_options(self):
+        self._wait_region_sort_workspace()
+        if not self._open_filter_select("地区"):
+            current = self._current_region_name()
+            if current:
+                print(f"[WARN] 未找到地区筛选下拉，仅验证当前地区: {current}")
+                return [current]
+            self.fail("未找到「地区」下拉框。")
+        values = []
+        deadline = time.time() + 6
+        while time.time() < deadline and not values:
+            self.sleep(0.4)
+            values = self.execute_script(
+                r"""
+                const listId = window.__kitiRegionListboxId;
+                const listbox = listId && document.getElementById(listId);
+                const opts = listbox
+                    ? [...listbox.querySelectorAll('.el-select-dropdown__item, li[role="option"]')]
+                    : [...document.querySelectorAll('.el-select-dropdown__item, li[role="option"]')];
+                const seen = new Set();
+                const out = [];
+                for (const opt of opts) {
+                    const rect = opt.getBoundingClientRect();
+                    const text = (opt.innerText || opt.textContent || '')
+                        .replace(/\s+/g, ' ').trim();
+                    if (!text || seen.has(text)) continue;
+                    if (rect.width === 0 && rect.height === 0 && !opt.closest('.el-select-dropdown')) {
+                        continue;
+                    }
+                    seen.add(text);
+                    out.push(text);
+                }
+                return out;
+                """
+            )
+        self.send_keys("body", "\ue00c")
+        if not values:
+            self.fail("地区下拉框未加载出任何可选地区。")
+        print(f"[INFO] 可选地区: {values}")
+        return values
+
+    def _select_region(self, region, option_index=None):
+        self._wait_region_sort_workspace()
+        current = self._current_region_name()
+        if current and (current == region or current in region or region in current):
+            print(f"[INFO] 地区 {region} 已是当前选中地区，跳过重复选择。")
+            self.sleep(1.2)
+            return
+        if not self._open_filter_select("地区"):
+            if region == current:
+                self._wait_region_sort_workspace()
+                return
+            self.fail("未找到「地区」下拉框，无法切换地区。")
+        selected = None
+        deadline = time.time() + 6
+        while time.time() < deadline:
+            self.sleep(0.3)
+            selected = self.execute_script(
+                r"""
+                const want = arguments[0].replace(/\s+/g, ' ').trim();
+                const listId = window.__kitiRegionListboxId;
+                const listbox = listId && document.getElementById(listId);
+                const opts = listbox
+                    ? [...listbox.querySelectorAll('.el-select-dropdown__item, li[role="option"]')]
+                    : [...document.querySelectorAll('.el-select-dropdown__item, li[role="option"]')];
+                for (const opt of opts) {
+                    const text = (opt.innerText || opt.textContent || '')
+                        .replace(/\s+/g, ' ').trim();
+                    if (text === want || text.includes(want) || want.includes(text)) {
+                        for (const type of ['pointerdown', 'mousedown', 'mouseup', 'click']) {
+                            opt.dispatchEvent(new MouseEvent(type, {
+                                bubbles: true,
+                                cancelable: true,
+                                view: window,
+                            }));
+                        }
+                        return {ok:true, text};
+                    }
+                }
+                return {ok:false};
+                """,
+                region,
+            )
+            if selected and selected.get("ok"):
+                break
+        if (not selected or not selected.get("ok")) and option_index is not None:
+            selected = self.execute_script(
+                r"""
+                const index = arguments[0];
+                const listId = window.__kitiRegionListboxId;
+                const listbox = listId && document.getElementById(listId);
+                const opts = listbox
+                    ? [...listbox.querySelectorAll('.el-select-dropdown__item, li[role="option"]')]
+                    : [...document.querySelectorAll('.el-select-dropdown__item, li[role="option"]')];
+                const opt = opts[index];
+                if (!opt) return {ok:false, count: opts.length};
+                const text = (opt.innerText || opt.textContent || '')
+                    .replace(/\s+/g, ' ').trim();
+                for (const type of ['pointerdown', 'mousedown', 'mouseup', 'click']) {
+                    opt.dispatchEvent(new MouseEvent(type, {
+                        bubbles: true,
+                        cancelable: true,
+                        view: window,
+                    }));
+                }
+                return {ok:true, text, byIndex:true};
+                """,
+                option_index,
+            )
+        if not selected or not selected.get("ok"):
+            self.fail(f"未找到地区选项: {region}")
+        self.sleep(1.2)
+        print(f"[INFO] 已切换地区筛选: {selected.get('text')}")
+        self._wait_region_sort_workspace()
+
+    def _open_filter_select(self, label_text):
+        for _ in range(4):
+            self.driver.execute_cdp_cmd(
+                "Input.dispatchMouseEvent",
+                {
+                    "type": "mouseWheel",
+                    "x": 520,
+                    "y": 260,
+                    "deltaX": 0,
+                    "deltaY": -800,
+                },
+            )
+        self.sleep(0.3)
+        opened = bool(
+            self.execute_script(
+                r"""
+                window.scrollTo(0, 0);
+                const labelText = arguments[0];
+                const root = document.querySelector('.app-main') || document.body;
+                const fireClick = (el) => {
+                    const owner = el.closest('.el-select') || el;
+                    const input = owner.querySelector('input[aria-controls]');
+                    if (input && input.getAttribute('aria-controls')) {
+                        window.__kitiRegionListboxId = input.getAttribute('aria-controls');
+                    }
+                    el.scrollIntoView({block: 'center'});
+                    for (const type of ['pointerdown', 'mousedown', 'mouseup', 'click']) {
+                        el.dispatchEvent(new MouseEvent(type, {
+                            bubbles: true,
+                            cancelable: true,
+                            view: window,
+                        }));
+                    }
+                };
+                const scrollables = [...document.querySelectorAll('*')]
+                    .filter(el => el.scrollHeight > el.clientHeight);
+                for (const el of scrollables) el.scrollTop = 0;
+                const items = [...root.querySelectorAll('.el-form-item')];
+                for (const item of items) {
+                    const rect = item.getBoundingClientRect();
+                    if (rect.width === 0 && rect.height === 0) continue;
+                    const label = item.querySelector('.el-form-item__label, label');
+                    const text = (label && label.textContent || '')
+                        .replace(/\s+/g, ' ').trim();
+                    if (!text.includes(labelText)) continue;
+                    const select = item.querySelector(
+                        '.el-select__wrapper, .el-select, .el-input__wrapper, input[placeholder*="地区"]'
+                    );
+                    if (!select) return false;
+                    fireClick(select);
+                    return true;
+                }
+                const descNodes = [...root.querySelectorAll('*')].filter(el => {
+                    const rect = el.getBoundingClientRect();
+                    const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+                    return rect.width > 0 && rect.height > 0 && text.includes('拖拽排序');
+                }).sort((a, b) => {
+                    const ar = a.getBoundingClientRect();
+                    const br = b.getBoundingClientRect();
+                    return (ar.width * ar.height) - (br.width * br.height)
+                        || ar.top - br.top;
+                });
+                for (const desc of descNodes) {
+                    const container = desc.parentElement;
+                    const select = container && container.querySelector(
+                        '.el-select__wrapper, .el-select, .el-input__wrapper'
+                    );
+                    if (!select) continue;
+                    fireClick(select);
+                    return true;
+                }
+                const table = root.querySelector('.el-table');
+                const tableTop = table ? table.getBoundingClientRect().top : Infinity;
+                const selects = [...root.querySelectorAll(
+                    '.el-select__wrapper, .el-select, .el-input__wrapper, input[placeholder*="地区"]'
+                )]
+                    .filter(el => {
+                        const rect = el.getBoundingClientRect();
+                        return rect.width > 0 && rect.height > 0 && rect.top < tableTop;
+                    })
+                    .sort((a, b) => {
+                        const ar = a.getBoundingClientRect();
+                        const br = b.getBoundingClientRect();
+                        return br.width - ar.width;
+                    });
+                if (selects.length) {
+                    fireClick(selects[0]);
+                    return true;
+                }
+                return false;
+                """,
+                label_text,
+            )
+        )
+        if opened:
+            return True
+
+        point = self.execute_script(
+            r"""
+            const root = document.querySelector('.app-main') || document.body;
+            const direct = root.querySelector('input[placeholder*="地区"]');
+            if (direct) {
+                const wrap = direct.closest('.el-select, .el-input, .el-input__wrapper')
+                    || direct;
+                const rect = wrap.getBoundingClientRect();
+                return {
+                    x: rect.right - 18,
+                    y: rect.top + rect.height / 2,
+                    labelText: direct.getAttribute('placeholder') || '',
+                };
+            }
+            const placeholder = [...root.querySelectorAll('*')].filter(el => {
+                const rect = el.getBoundingClientRect();
+                const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+                return rect.width > 0 && rect.height > 0 && text === '请选择地区';
+            }).sort((a, b) => {
+                const ar = a.getBoundingClientRect();
+                const br = b.getBoundingClientRect();
+                return (ar.width * ar.height) - (br.width * br.height)
+                    || ar.top - br.top;
+            })[0];
+            if (placeholder) {
+                const wrap = placeholder.closest('.el-select, .el-input, .el-input__wrapper')
+                    || placeholder;
+                const rect = wrap.getBoundingClientRect();
+                return {
+                    x: rect.right - 18,
+                    y: rect.top + rect.height / 2,
+                    labelText: 'placeholder-anchor',
+                };
+            }
+            const desc = [...root.querySelectorAll('*')].filter(el => {
+                const rect = el.getBoundingClientRect();
+                const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+                return rect.width > 0 && rect.height > 0 && text.includes('拖拽排序');
+            }).sort((a, b) => {
+                const ar = a.getBoundingClientRect();
+                const br = b.getBoundingClientRect();
+                return (ar.width * ar.height) - (br.width * br.height)
+                    || ar.top - br.top;
+            })[0];
+            if (desc) {
+                const rect = desc.getBoundingClientRect();
+                return {
+                    x: rect.left + Math.min(455, rect.width - 45),
+                    y: rect.top - 75,
+                    labelText: 'desc-anchor',
+                };
+            }
+            const labelText = arguments[0];
+            const nodes = [...root.querySelectorAll('*')].filter(el => {
+                const rect = el.getBoundingClientRect();
+                const text = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+                return rect.width > 0 && rect.height > 0 && text === labelText;
+            }).sort((a, b) => {
+                const ar = a.getBoundingClientRect();
+                const br = b.getBoundingClientRect();
+                return (ar.width * ar.height) - (br.width * br.height)
+                    || ar.top - br.top;
+            });
+            const label = nodes[0];
+            if (!label) return null;
+            const rect = label.getBoundingClientRect();
+            return {
+                x: rect.left + 480,
+                y: rect.bottom + 24,
+                labelText: label.innerText || label.textContent || '',
+            };
+            """,
+            label_text,
+        )
+        if not point:
+            return False
+        print(
+            "[INFO] 使用坐标兜底点击地区下拉: "
+            f"x={point.get('x')}, y={point.get('y')}, anchor={point.get('labelText')}"
+        )
+        self.driver.execute_cdp_cmd(
+            "Input.dispatchMouseEvent",
+            {
+                "type": "mouseMoved",
+                "x": point["x"],
+                "y": point["y"],
+                "button": "left",
+            },
+        )
+        self.driver.execute_cdp_cmd(
+            "Input.dispatchMouseEvent",
+            {
+                "type": "mousePressed",
+                "x": point["x"],
+                "y": point["y"],
+                "button": "left",
+                "buttons": 1,
+                "clickCount": 1,
+            },
+        )
+        self.driver.execute_cdp_cmd(
+            "Input.dispatchMouseEvent",
+            {
+                "type": "mouseReleased",
+                "x": point["x"],
+                "y": point["y"],
+                "button": "left",
+                "buttons": 0,
+                "clickCount": 1,
+            },
+        )
+        self.sleep(0.5)
+        return True
+
+    def _current_region_name(self):
+        return self.execute_script(
+            r"""
+            const root = document.querySelector('.app-main') || document.body;
+            const text = (root.innerText || '').replace(/\s+/g, ' ').trim();
+            const match = text.match(/当前地区[:：]\s*([^\s]+)/);
+            return match ? match[1] : '';
+            """
+        )
+
+    def _visible_sort_rows(self):
+        return self.execute_script(
+            r"""
+            const root = document.querySelector('.app-main') || document.body;
+            const rows = [...root.querySelectorAll('.el-table__body tbody tr, tbody tr')]
+                .filter(r => r.offsetParent !== null);
+            return rows
+                .map(r => (r.innerText || '').replace(/\s+/g, ' ').trim())
+                .filter(Boolean);
+            """
+        )
+
+    def _visible_sort_items(self):
+        return self.execute_script(
+            r"""
+            const root = document.querySelector('.app-main') || document.body;
+            const rows = [...root.querySelectorAll('.el-table__body tbody tr, tbody tr')]
+                .filter(r => r.offsetParent !== null);
+            return rows.map((row, index) => {
+                const cells = [...row.querySelectorAll('td')]
+                    .map(td => (td.innerText || '').replace(/\s+/g, ' ').trim());
+                const signature = [
+                    cells[2] || '',
+                    cells[3] || '',
+                    cells[5] || cells[4] || '',
+                    cells[6] || '',
+                ].join('|');
+                return {index, cells, signature, text: cells.join(' ')};
+            }).filter(item => item.signature.replace(/\|/g, '').trim());
+            """
+        )
+
+    def _safe_signatures(self, items_or_signatures, limit=3):
+        signatures = []
+        for item in items_or_signatures[:limit]:
+            signature = item.get("signature", "") if isinstance(item, dict) else str(item)
+            signatures.append(signature.encode("unicode_escape").decode("ascii"))
+        return signatures
+
+    def _drag_sort_row(self, source_index, target_index):
+        drag_info = self.execute_script(
+            r"""
+            const sourceIndex = arguments[0];
+            const targetIndex = arguments[1];
+            const root = document.querySelector('.app-main') || document.body;
+            const rows = [...root.querySelectorAll('.el-table__body tbody tr, tbody tr')]
+                .filter(r => r.offsetParent !== null);
+            const source = rows[sourceIndex];
+            const target = rows[targetIndex];
+            if (!source || !target) return null;
+            const handle = source.querySelector(
+                'td:first-child [class*="drag"], td:first-child [class*="rank"], td:first-child svg'
+            ) || source.querySelector('td:first-child .cell *')
+                || source.querySelector('td:first-child')
+                || source;
+            const hr = handle.getBoundingClientRect();
+            const tr = target.getBoundingClientRect();
+            const finalY = targetIndex > sourceIndex ? tr.bottom - 6 : tr.top + 6;
+            return {
+                handle,
+                target,
+                startX: hr.left + hr.width / 2,
+                startY: hr.top + hr.height / 2,
+                endX: tr.left + tr.width / 2,
+                endY: finalY,
+                deltaY: finalY - (hr.top + hr.height / 2),
+                sourceText: source.innerText,
+                targetText: target.innerText,
+            };
+            """,
+            source_index,
+            target_index,
+        )
+        if not drag_info:
+            self.fail(f"未找到可拖拽行: source={source_index}, target={target_index}")
+
+        handle = drag_info["handle"]
+        self.execute_script("arguments[0].scrollIntoView({block: 'center'});", handle)
+        self.sleep(0.2)
+        drag_info = self.execute_script(
+            r"""
+            const sourceIndex = arguments[0];
+            const targetIndex = arguments[1];
+            const root = document.querySelector('.app-main') || document.body;
+            const rows = [...root.querySelectorAll('.el-table__body tbody tr, tbody tr')]
+                .filter(r => r.offsetParent !== null);
+            const source = rows[sourceIndex];
+            const target = rows[targetIndex];
+            const handle = source.querySelector(
+                'td:first-child [class*="drag"], td:first-child [class*="rank"], td:first-child svg'
+            ) || source.querySelector('td:first-child .cell *')
+                || source.querySelector('td:first-child')
+                || source;
+            const hr = handle.getBoundingClientRect();
+            const tr = target.getBoundingClientRect();
+            const finalY = targetIndex > sourceIndex ? tr.bottom - 6 : tr.top + 6;
+            return {
+                handle,
+                target,
+                startX: hr.left + hr.width / 2,
+                startY: hr.top + hr.height / 2,
+                endX: tr.left + tr.width / 2,
+                endY: finalY,
+                deltaY: finalY - (hr.top + hr.height / 2),
+            };
+            """,
+            source_index,
+            target_index,
+        )
+        print(f"[INFO] 拖拽坐标: {drag_info}")
+
+        try:
+            self.driver.execute_cdp_cmd(
+                "Input.dispatchMouseEvent",
+                {
+                    "type": "mouseMoved",
+                    "x": drag_info["startX"],
+                    "y": drag_info["startY"],
+                    "button": "left",
+                },
+            )
+            self.driver.execute_cdp_cmd(
+                "Input.dispatchMouseEvent",
+                {
+                    "type": "mousePressed",
+                    "x": drag_info["startX"],
+                    "y": drag_info["startY"],
+                    "button": "left",
+                    "buttons": 1,
+                    "clickCount": 1,
+                },
+            )
+            for step in range(1, 9):
+                x = drag_info["startX"] + (
+                    (drag_info["endX"] - drag_info["startX"]) * step / 8
+                )
+                y = drag_info["startY"] + (
+                    (drag_info["endY"] - drag_info["startY"]) * step / 8
+                )
+                self.driver.execute_cdp_cmd(
+                    "Input.dispatchMouseEvent",
+                    {
+                        "type": "mouseMoved",
+                        "x": x,
+                        "y": y,
+                        "button": "left",
+                        "buttons": 1,
+                    },
+                )
+                self.sleep(0.05)
+            self.driver.execute_cdp_cmd(
+                "Input.dispatchMouseEvent",
+                {
+                    "type": "mouseReleased",
+                    "x": drag_info["endX"],
+                    "y": drag_info["endY"],
+                    "button": "left",
+                    "buttons": 0,
+                    "clickCount": 1,
+                },
+            )
+        except Exception as exc:
+            print(f"[WARN] CDP 拖拽失败，改用 ActionChains: {exc!r}")
+            ActionChains(self.driver).move_to_element(handle).click_and_hold().pause(
+                0.2
+            ).move_by_offset(0, drag_info["deltaY"]).pause(0.4).release().perform()
+        self.sleep(1.0)
+
+    def _click_save_region_sort(self):
+        if not self._click_visible_text("保存地区排序", timeout=8):
+            self.fail("未找到「保存地区排序」按钮。")
+        self.sleep(2.5)
+        print(f"[INFO] 保存后页面消息: {self._read_message_text()}")
+
+    def _reload_region_sort_workspace(self, region=None):
+        self.refresh()
+        self.sleep(2.0)
+        self._wait_region_sort_workspace()
+        if region:
+            self._select_region(region)
+        self._wait_for_sort_items()
+
+    def _wait_for_sort_items(self, timeout=12):
+        deadline = time.time() + timeout
+        last_items = []
+        while time.time() < deadline:
+            items = self._visible_sort_items()
+            if items:
+                return items
+            last_items = items
+            time.sleep(0.5)
+        return last_items
+
+    def _assert_success_message(self):
+        msgs = self._read_message_text()
+        print(f"[INFO] 保存后页面消息: {msgs}")
+        if not any(("成功" in m) or (m.strip().lower() == "success") for m in msgs):
+            self.fail(f"未识别到排序保存成功提示，当前消息: {msgs}")
+
+    def _find_sortable_pair_index(self, items):
+        candidate_indexes = list(range(1, len(items) - 1)) + [0]
+        for index in candidate_indexes:
+            if index >= len(items) - 1:
+                continue
+            current_status = items[index]["cells"][7] if len(items[index]["cells"]) > 7 else ""
+            next_status = (
+                items[index + 1]["cells"][7] if len(items[index + 1]["cells"]) > 7 else ""
+            )
+            if "上架" in current_status and "上架" in next_status:
+                return index
+        return None
+
+    def _click_row_action(self, row_index, action_text):
+        ret = self.execute_script(
+            r"""
+            const rowIndex = arguments[0];
+            const actionText = arguments[1];
+            const dialogs = [...document.querySelectorAll('div[role="dialog"]')]
+                .filter(d => d.offsetParent !== null);
+            const dlg = dialogs.find(d => (d.innerText || '').includes('排序')) || dialogs[0];
+            if (!dlg) return {ok:false, reason:'no dialog'};
+            const rows = [...dlg.querySelectorAll('.el-table__body tbody tr, tbody tr')]
+                .filter(r => r.offsetParent !== null);
+            const row = rows[rowIndex];
+            if (!row) return {ok:false, reason:'no row', count: rows.length};
+            const nodes = row.querySelectorAll('button, span, a');
+            for (const node of nodes) {
+                const txt = (node.innerText || node.textContent || '')
+                    .replace(/\s+/g, ' ').trim();
+                if (!txt.includes(actionText)) continue;
+                const btn = node.closest('button,a') || node;
+                btn.scrollIntoView({block: 'center'});
+                btn.click();
+                return {ok:true, text: txt};
+            }
+            return {ok:false, reason:'no action', rowText: row.innerText};
+            """,
+            row_index,
+            action_text,
+        )
+        if not ret or not ret.get("ok"):
+            self.fail(f"未找到第 {row_index + 1} 行的「{action_text}」操作: {ret}")
+        self.sleep(0.8)
+
+    def _assert_no_drag_sorting(self):
+        ret = self.execute_script(
+            r"""
+            const dialogs = [...document.querySelectorAll('div[role="dialog"]')]
+                .filter(d => d.offsetParent !== null);
+            const dlg = dialogs.find(d => (d.innerText || '').includes('排序')) || dialogs[0];
+            if (!dlg) return {hasDrag:false, count:0};
+            const nodes = dlg.querySelectorAll(
+                '[draggable="true"], [class*="drag"], [class*="sortable"], .el-icon-rank'
+            );
+            return {hasDrag: nodes.length > 0, count: nodes.length};
+            """
+        )
+        print(f"[INFO] 拖拽排序能力探测: {ret}")
+        if ret and ret.get("hasDrag"):
+            self.fail("检测到疑似拖拽排序入口，与截图需求「不支持拖拽」不一致。")
+
+    def _close_sort_dialog(self):
+        if not self._click_visible_text("关闭", timeout=3, root_selector=self._DIALOG_SELECTOR):
+            self.execute_script(
+                """
+                const dialogs = [...document.querySelectorAll('div[role="dialog"]')]
+                    .filter(d => d.offsetParent !== null);
+                const dlg = dialogs.find(d => (d.innerText || '').includes('排序')) || dialogs[0];
+                const close = dlg && dlg.querySelector('.el-dialog__headerbtn');
+                if (close) close.click();
+                """
+            )
+        self.sleep(0.8)
+
+    def _verify_current_region_sort(self, region):
+        before_items = self._visible_sort_items()
+        before_signatures = [item["signature"] for item in before_items]
+        print(
+            f"[INFO] 地区 {region} 初始排序前 3 条: "
+            f"{self._safe_signatures(before_items)}"
+        )
+        if len(before_signatures) < 2:
+            print(f"[SKIP] 地区 {region} 商品不足 2 条，跳过排序验证。")
+            return False
+        source_index = self._find_sortable_pair_index(before_items)
+        if source_index is None:
+            print(f"[SKIP] 地区 {region} 没有相邻上架商品，跳过排序验证。")
+            return False
+        target_index = source_index + 1
+        print(
+            f"[INFO] 地区 {region} 使用第 {source_index + 1}/"
+            f"{target_index + 1} 行验证排序"
+        )
+
+        restored = False
+        try:
+            self._drag_sort_row(source_index, target_index)
+            after_drag = self._visible_sort_items()
+            after_signatures = [item["signature"] for item in after_drag]
+            print(
+                "[INFO] 拖拽后排序前 3 条: "
+                f"{self._safe_signatures(after_drag)}"
+            )
+            if after_signatures[source_index:target_index + 1] == before_signatures[
+                source_index:target_index + 1
+            ]:
+                self.fail("拖拽相邻商品后，商品顺序未发生变化。")
+
+            self._click_save_region_sort()
+            self._reload_region_sort_workspace(region)
+            persisted_signatures = [
+                item["signature"] for item in self._visible_sort_items()
+            ]
+            print(
+                "[INFO] 刷新后排序前 3 条: "
+                f"{self._safe_signatures(persisted_signatures)}"
+            )
+            if persisted_signatures[source_index:target_index + 1] != after_signatures[
+                source_index:target_index + 1
+            ]:
+                self.fail(f"地区 {region} 保存并刷新后，商品排序未保持拖拽后的顺序。")
+        finally:
+            current_signatures = [
+                item["signature"] for item in self._visible_sort_items()
+            ]
+            if current_signatures[source_index:target_index + 1] != before_signatures[
+                source_index:target_index + 1
+            ]:
+                self._drag_sort_row(target_index, source_index)
+                restored_items = self._visible_sort_items()
+                restored_signatures = [item["signature"] for item in restored_items]
+                if restored_signatures[
+                    source_index:target_index + 1
+                ] == before_signatures[source_index:target_index + 1]:
+                    self._click_save_region_sort()
+                    self._reload_region_sort_workspace(region)
+                    restored = True
+                    print(f"[INFO] 地区 {region} 已恢复到测试前的相邻商品顺序。")
+
+        print(f"[PASS] 地区 {region} 商品排序功能验证完成，已恢复={restored}")
+        return True
+
+    def test_svip_points_mall_sort(self):
+        self._login()
+        self._open_svip_points_mall()
+        self._wait_region_sort_workspace()
+
+        regions = self._region_options()
+        tested_regions = []
+        skipped_regions = []
+
+        for index, region in enumerate(regions):
+            self._select_region(region, option_index=index)
+            if self._verify_current_region_sort(region):
+                tested_regions.append(region)
+            else:
+                skipped_regions.append(region)
+
+        if not tested_regions:
+            self.fail(f"所有地区均未执行排序验证，跳过地区: {skipped_regions}")
+        print(
+            "[PASS] SVIP积分商城所有可测地区排序验证完成，"
+            f"已验证={tested_regions}，跳过={skipped_regions}"
+        )
