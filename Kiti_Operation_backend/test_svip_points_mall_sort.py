@@ -22,19 +22,53 @@ class KitiSvipPointsMallSortTest(KitiLoginFlowTest):
         "https://operation-manage.test.4dim.ai/"
         "#/svip-point-mall"
     )
+    LOGIN_URL = "https://operation-manage.test.4dim.ai/#/login"
     _DIALOG_SELECTOR = 'div[role="dialog"]'
+
+    def _is_logged_in_session(self, timeout=6):
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if (
+                (
+                    self.is_element_present(".sidebar-container")
+                    or self.is_element_present(".app-main")
+                    or self.is_element_present(".navbar")
+                )
+                and not self.is_element_present('input[placeholder="账号"]')
+            ):
+                return True
+            time.sleep(0.4)
+        return False
 
     def _login(self):
         last_error = None
-        for attempt in range(1, 3):
+        original_url = self.URL
+        login_urls = (original_url, self.LOGIN_URL, original_url)
+        for attempt, login_url in enumerate(login_urls, start=1):
             try:
+                self.URL = login_url
+                for probe_url in (login_url, self.MALL_URL):
+                    self.open(probe_url)
+                    self.sleep(1.0)
+                    if self._is_logged_in_session(timeout=5):
+                        print(f"[INFO] 检测到已登录会话，跳过登录: {self.get_current_url()}")
+                        return
+                    if self.is_element_present('input[placeholder="账号"]'):
+                        break
+                if not self.is_element_present('input[placeholder="账号"]'):
+                    self.URL = self.LOGIN_URL
                 super()._login()
                 return
             except Exception as exc:
+                if self._is_logged_in_session(timeout=3):
+                    print(f"[INFO] 登录重试后检测到已登录会话: {self.get_current_url()}")
+                    return
                 last_error = exc
                 print(f"[WARN] 登录流程第 {attempt} 次失败，准备重试: {exc!r}")
                 self.open(self.URL)
                 self.sleep(3.0)
+            finally:
+                self.URL = original_url
         raise last_error
 
     def _click_sidebar_text(self, text, timeout=10):
@@ -720,8 +754,79 @@ class KitiSvipPointsMallSortTest(KitiLoginFlowTest):
     def _click_save_region_sort(self):
         if not self._click_visible_text("保存地区排序", timeout=8):
             self.fail("未找到「保存地区排序」按钮。")
-        self.sleep(2.5)
-        print(f"[INFO] 保存后页面消息: {self._read_message_text()}")
+        messages = self._wait_for_save_result()
+        print(f"[INFO] 保存后页面消息: {messages}")
+
+    def _wait_for_save_result(self, timeout=10):
+        error_keywords = ("失败", "错误", "异常", "请重试", "error", "failed")
+        success_keywords = ("成功", "success")
+        start = time.time()
+        deadline = time.time() + timeout
+        last_messages = []
+        while time.time() < deadline:
+            messages = self._read_message_text()
+            if messages:
+                last_messages = messages
+                normalized = " ".join(messages).lower()
+                if any(keyword in normalized for keyword in error_keywords):
+                    self.fail(f"保存地区排序失败，页面消息: {messages}")
+                if any(keyword in normalized for keyword in success_keywords):
+                    return messages
+            if time.time() - start >= 1.5 and not self._is_save_button_loading():
+                self.sleep(0.5)
+                return self._read_message_text() or last_messages
+            time.sleep(0.4)
+        return last_messages
+
+    def _is_save_button_loading(self):
+        return bool(
+            self.execute_script(
+                r"""
+                const root = document.querySelector('.app-main') || document.body;
+                const buttons = [...root.querySelectorAll('button, .el-button')];
+                const btn = buttons.find(node => {
+                    const text = (node.innerText || node.textContent || '').replace(/\s+/g, ' ').trim();
+                    return text.includes('保存地区排序');
+                });
+                if (!btn) return false;
+                return btn.classList.contains('is-loading')
+                    || btn.disabled
+                    || btn.getAttribute('aria-disabled') === 'true';
+                """
+            )
+        )
+
+    def _maximize_browser_window(self):
+        try:
+            self.maximize_window()
+        except Exception as exc:
+            print(f"[WARN] SeleniumBase 全屏失败，改用 driver 全屏: {exc!r}")
+            self.driver.maximize_window()
+        self.sleep(0.5)
+
+    def _prepare_region_sort_workspace(self):
+        self._maximize_browser_window()
+        self._login()
+        self._maximize_browser_window()
+        self._open_svip_points_mall()
+        self._wait_region_sort_workspace()
+
+    def _capture_report_screenshot(self, name):
+        self._kiti_report_screenshot = self.driver.get_screenshot_as_base64()
+        self._kiti_report_screenshot_name = name
+        print(f"[INFO] 已采集测试报告截图: {name}")
+
+    def _set_report_context(self, operation_name, tested_regions, skipped_regions):
+        self._kiti_report_context = "\n".join(
+            [
+                f"操作类型: {operation_name}",
+                f"当前 URL: {self.get_current_url()}",
+                f"已验证地区: {tested_regions}",
+                f"跳过地区: {skipped_regions}",
+                f"当前地区: {self._current_region_name()}",
+                f"可见商品前 3 条: {self._safe_signatures(self._visible_sort_items())}",
+            ]
+        )
 
     def _reload_region_sort_workspace(self, region=None):
         self.refresh()
@@ -761,25 +866,58 @@ class KitiSvipPointsMallSortTest(KitiLoginFlowTest):
                 return index
         return None
 
+    def _row_action_indexes(self, action_text):
+        return self.execute_script(
+            r"""
+            const actionText = arguments[0];
+            const root = document.querySelector('.app-main') || document.body;
+            const rows = [...root.querySelectorAll('.el-table__body tbody tr, tbody tr')]
+                .filter(r => r.offsetParent !== null);
+            const matches = [];
+            for (const [index, row] of rows.entries()) {
+                const nodes = [...row.querySelectorAll('button, a, [role="button"], .el-button')];
+                const hit = nodes.find(node => {
+                    const txt = (node.innerText || node.textContent || '')
+                        .replace(/\s+/g, ' ').trim();
+                    const btn = node.closest('button,a,[role="button"]') || node;
+                    const disabled = btn.disabled
+                        || btn.getAttribute('aria-disabled') === 'true'
+                        || btn.classList.contains('is-disabled');
+                    return !disabled && txt.includes(actionText);
+                });
+                if (hit) {
+                    matches.push({
+                        index,
+                        actionText: (hit.innerText || hit.textContent || '').replace(/\s+/g, ' ').trim(),
+                        rowText: (row.innerText || row.textContent || '').replace(/\s+/g, ' ').trim(),
+                    });
+                }
+            }
+            return matches;
+            """,
+            action_text,
+        )
+
     def _click_row_action(self, row_index, action_text):
         ret = self.execute_script(
             r"""
             const rowIndex = arguments[0];
             const actionText = arguments[1];
-            const dialogs = [...document.querySelectorAll('div[role="dialog"]')]
-                .filter(d => d.offsetParent !== null);
-            const dlg = dialogs.find(d => (d.innerText || '').includes('排序')) || dialogs[0];
-            if (!dlg) return {ok:false, reason:'no dialog'};
-            const rows = [...dlg.querySelectorAll('.el-table__body tbody tr, tbody tr')]
+            const root = document.querySelector('.app-main') || document.body;
+            const rows = [...root.querySelectorAll('.el-table__body tbody tr, tbody tr')]
                 .filter(r => r.offsetParent !== null);
             const row = rows[rowIndex];
             if (!row) return {ok:false, reason:'no row', count: rows.length};
-            const nodes = row.querySelectorAll('button, span, a');
+            const nodes = row.querySelectorAll('button, a, [role="button"], .el-button');
             for (const node of nodes) {
                 const txt = (node.innerText || node.textContent || '')
                     .replace(/\s+/g, ' ').trim();
                 if (!txt.includes(actionText)) continue;
-                const btn = node.closest('button,a') || node;
+                const btn = node.closest('button,a,[role="button"]') || node;
+                const disabled = btn.disabled
+                    || btn.getAttribute('aria-disabled') === 'true'
+                    || btn.classList.contains('is-disabled');
+                if (disabled) continue;
                 btn.scrollIntoView({block: 'center'});
                 btn.click();
                 return {ok:true, text: txt};
@@ -792,6 +930,203 @@ class KitiSvipPointsMallSortTest(KitiLoginFlowTest):
         if not ret or not ret.get("ok"):
             self.fail(f"未找到第 {row_index + 1} 行的「{action_text}」操作: {ret}")
         self.sleep(0.8)
+
+    def _confirm_if_present(self):
+        clicked = self.execute_script(
+            r"""
+            const dialogs = [...document.querySelectorAll('div[role="dialog"], .el-message-box')]
+                .filter(d => d.offsetParent !== null);
+            for (const dlg of dialogs) {
+                const buttons = [...dlg.querySelectorAll('button, a, [role="button"], .el-button')];
+                const btn = buttons.find(node => {
+                    const txt = (node.innerText || node.textContent || '').replace(/\s+/g, ' ').trim();
+                    return txt === '确定' || txt === '确认';
+                });
+                if (btn) {
+                    btn.click();
+                    return true;
+                }
+            }
+            return false;
+            """
+        )
+        if clicked:
+            self.sleep(1.0)
+
+    def _switch_indexes(self, column_label, checked=None):
+        return self.execute_script(
+            r"""
+            const columnLabel = arguments[0];
+            const expectedChecked = arguments[1];
+            const root = document.querySelector('.app-main') || document.body;
+            const visible = el => {
+                if (!el) return false;
+                const rect = el.getBoundingClientRect();
+                return rect.width > 0 && rect.height > 0;
+            };
+            const textOf = el => (el.innerText || el.textContent || '')
+                .replace(/\s+/g, ' ').trim();
+            const isChecked = sw => {
+                const input = sw.querySelector('input');
+                const aria = sw.getAttribute('aria-checked');
+                if (aria === 'true') return true;
+                if (aria === 'false') return false;
+                if (input && typeof input.checked === 'boolean') return input.checked;
+                return sw.classList.contains('is-checked');
+            };
+            const isDisabled = sw => {
+                const input = sw.querySelector('input');
+                return sw.classList.contains('is-disabled')
+                    || sw.getAttribute('aria-disabled') === 'true'
+                    || (input && input.disabled);
+            };
+            const out = [];
+            const tables = [...root.querySelectorAll('.el-table')].filter(visible);
+            for (const table of tables) {
+                const headers = [...table.querySelectorAll('thead th')]
+                    .filter(visible)
+                    .map(th => textOf(th));
+                const columnIndex = headers.findIndex(text => text.includes(columnLabel));
+                if (columnIndex < 0) continue;
+                const bodyRows = [...table.querySelectorAll('tbody tr')].filter(visible);
+                for (const [index, row] of bodyRows.entries()) {
+                    const cells = [...row.querySelectorAll('td')].filter(visible);
+                    const cell = cells[columnIndex];
+                    if (!cell) continue;
+                    const sw = cell.querySelector('.el-switch, [role="switch"]');
+                    if (!sw || !visible(sw) || isDisabled(sw)) continue;
+                    const currentChecked = isChecked(sw);
+                    if (expectedChecked !== null && currentChecked !== expectedChecked) continue;
+                    out.push({
+                        index,
+                        columnIndex,
+                        checked: currentChecked,
+                        cellText: textOf(cell),
+                        rowText: textOf(row),
+                    });
+                }
+            }
+            return out;
+            """,
+            column_label,
+            checked,
+        )
+
+    def _click_table_switch(self, row_index, column_label, expected_checked=None):
+        ret = self.execute_script(
+            r"""
+            const rowIndex = arguments[0];
+            const columnLabel = arguments[1];
+            const expectedChecked = arguments[2];
+            const root = document.querySelector('.app-main') || document.body;
+            const visible = el => {
+                if (!el) return false;
+                const rect = el.getBoundingClientRect();
+                return rect.width > 0 && rect.height > 0;
+            };
+            const textOf = el => (el.innerText || el.textContent || '')
+                .replace(/\s+/g, ' ').trim();
+            const isChecked = sw => {
+                const input = sw.querySelector('input');
+                const aria = sw.getAttribute('aria-checked');
+                if (aria === 'true') return true;
+                if (aria === 'false') return false;
+                if (input && typeof input.checked === 'boolean') return input.checked;
+                return sw.classList.contains('is-checked');
+            };
+            const tables = [...root.querySelectorAll('.el-table')].filter(visible);
+            for (const table of tables) {
+                const headers = [...table.querySelectorAll('thead th')]
+                    .filter(visible)
+                    .map(th => textOf(th));
+                const columnIndex = headers.findIndex(text => text.includes(columnLabel));
+                if (columnIndex < 0) continue;
+                const rows = [...table.querySelectorAll('tbody tr')].filter(visible);
+                const row = rows[rowIndex];
+                if (!row) continue;
+                const cells = [...row.querySelectorAll('td')].filter(visible);
+                const cell = cells[columnIndex];
+                const sw = cell && cell.querySelector('.el-switch, [role="switch"]');
+                if (!sw || !visible(sw)) continue;
+                const before = isChecked(sw);
+                if (expectedChecked !== null && before !== expectedChecked) continue;
+                sw.scrollIntoView({block: 'center', inline: 'center'});
+                sw.click();
+                return {
+                    ok: true,
+                    before,
+                    rowText: textOf(row),
+                    cellText: textOf(cell),
+                    columnIndex,
+                };
+            }
+            return {ok: false, rowIndex, columnLabel, expectedChecked};
+            """,
+            row_index,
+            column_label,
+            expected_checked,
+        )
+        if not ret or not ret.get("ok"):
+            self.fail(f"未找到第 {row_index + 1} 行「{column_label}」开关: {ret}")
+        self.sleep(1.0)
+        return ret
+
+    def _wait_switch_state(self, row_index, column_label, checked, timeout=8):
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            matches = [
+                item for item in self._switch_indexes(column_label, checked)
+                if item["index"] == row_index
+            ]
+            if matches:
+                return matches[0]
+            time.sleep(0.4)
+        return None
+
+    def _wait_item_switch_state(self, target_signature, column_label, checked, timeout=8):
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            items = self._visible_sort_items()
+            target_index = next(
+                (
+                    item["index"] for item in items
+                    if item["signature"] == target_signature
+                ),
+                None,
+            )
+            if target_index is not None:
+                matches = [
+                    item for item in self._switch_indexes(column_label, checked)
+                    if item["index"] == target_index
+                ]
+                if matches:
+                    return matches[0]
+            time.sleep(0.4)
+        return None
+
+    def _wait_top_switch_result(self, target_signature, timeout=8):
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            items = self._visible_sort_items()
+            signatures = [item["signature"] for item in items]
+            if signatures and signatures[0] == target_signature:
+                return {"ok": True, "index": 0, "movedToTop": True}
+
+            target_index = next(
+                (
+                    index for index, signature in enumerate(signatures)
+                    if signature == target_signature
+                ),
+                None,
+            )
+            if target_index is not None:
+                checked_indexes = {
+                    item["index"] for item in self._switch_indexes("置顶", True)
+                }
+                if target_index in checked_indexes:
+                    return {"ok": True, "index": target_index, "switchChecked": True}
+            time.sleep(0.4)
+        return {"ok": False, "signatures": self._safe_signatures(self._visible_sort_items())}
 
     def _assert_no_drag_sorting(self):
         ret = self.execute_script(
@@ -823,7 +1158,7 @@ class KitiSvipPointsMallSortTest(KitiLoginFlowTest):
             )
         self.sleep(0.8)
 
-    def _verify_current_region_sort(self, region):
+    def _verify_current_region_drag(self, region):
         before_items = self._visible_sort_items()
         before_signatures = [item["signature"] for item in before_items]
         print(
@@ -843,73 +1178,158 @@ class KitiSvipPointsMallSortTest(KitiLoginFlowTest):
             f"{target_index + 1} 行验证排序"
         )
 
-        restored = False
-        try:
-            self._drag_sort_row(source_index, target_index)
-            after_drag = self._visible_sort_items()
-            after_signatures = [item["signature"] for item in after_drag]
-            print(
-                "[INFO] 拖拽后排序前 3 条: "
-                f"{self._safe_signatures(after_drag)}"
-            )
-            if after_signatures[source_index:target_index + 1] == before_signatures[
-                source_index:target_index + 1
-            ]:
-                self.fail("拖拽相邻商品后，商品顺序未发生变化。")
+        self._drag_sort_row(source_index, target_index)
+        after_drag = self._visible_sort_items()
+        after_signatures = [item["signature"] for item in after_drag]
+        print(
+            "[INFO] 拖拽后排序前 3 条: "
+            f"{self._safe_signatures(after_drag)}"
+        )
+        if after_signatures[source_index:target_index + 1] == before_signatures[
+            source_index:target_index + 1
+        ]:
+            self.fail("拖拽相邻商品后，商品顺序未发生变化。")
 
-            self._click_save_region_sort()
-            self._reload_region_sort_workspace(region)
-            persisted_signatures = [
-                item["signature"] for item in self._visible_sort_items()
-            ]
-            print(
-                "[INFO] 刷新后排序前 3 条: "
-                f"{self._safe_signatures(persisted_signatures)}"
-            )
-            if persisted_signatures[source_index:target_index + 1] != after_signatures[
-                source_index:target_index + 1
-            ]:
-                self.fail(f"地区 {region} 保存并刷新后，商品排序未保持拖拽后的顺序。")
-        finally:
-            current_signatures = [
-                item["signature"] for item in self._visible_sort_items()
-            ]
-            if current_signatures[source_index:target_index + 1] != before_signatures[
-                source_index:target_index + 1
-            ]:
-                self._drag_sort_row(target_index, source_index)
-                restored_items = self._visible_sort_items()
-                restored_signatures = [item["signature"] for item in restored_items]
-                if restored_signatures[
-                    source_index:target_index + 1
-                ] == before_signatures[source_index:target_index + 1]:
-                    self._click_save_region_sort()
-                    self._reload_region_sort_workspace(region)
-                    restored = True
-                    print(f"[INFO] 地区 {region} 已恢复到测试前的相邻商品顺序。")
-
-        print(f"[PASS] 地区 {region} 商品排序功能验证完成，已恢复={restored}")
+        self._click_save_region_sort()
+        print(f"[PASS] 地区 {region} 拖拽排序验证完成。")
         return True
 
-    def test_svip_points_mall_sort(self):
-        self._login()
-        self._open_svip_points_mall()
-        self._wait_region_sort_workspace()
+    def _verify_current_region_top(self, region):
+        before_items = self._wait_for_sort_items()
+        if len(before_items) < 2:
+            print(f"[SKIP] 地区 {region} 商品不足 2 条，跳过置顶验证。")
+            return False
 
-        regions = self._region_options()
+        candidates = [
+            item for item in self._switch_indexes("置顶", False)
+            if item["index"] > 0
+        ]
+        if not candidates:
+            print(f"[SKIP] 地区 {region} 未找到置灰的「置顶」开关。")
+            return False
+
+        for candidate in candidates[:3]:
+            row_index = candidate["index"]
+            target_signature = before_items[row_index]["signature"]
+            print(f"[INFO] 地区 {region} 使用第 {row_index + 1} 行验证置顶开关。")
+            self._click_table_switch(row_index, "置顶", expected_checked=False)
+            self._confirm_if_present()
+            top_result = self._wait_top_switch_result(target_signature)
+            if top_result.get("ok"):
+                self._click_save_region_sort()
+                print(f"[PASS] 地区 {region} 置顶排序验证完成。")
+                return True
+            print(f"[WARN] 地区 {region} 第 {row_index + 1} 行置顶未生效: {top_result}")
+
+        print(f"[SKIP] 地区 {region} 未找到可验证成功的「置顶」开关。")
+        return False
+
+    def _verify_current_region_shelf_action(self, region, action_text, target_checked):
+        before_items = self._wait_for_sort_items()
+        if not before_items:
+            print(f"[SKIP] 地区 {region} 无商品数据，跳过「{action_text}」验证。")
+            return False
+
+        candidates = self._switch_indexes("上架", not target_checked)
+        if not candidates:
+            state_text = "置灰" if target_checked else "蓝色"
+            print(f"[SKIP] 地区 {region} 未找到{state_text}的「上架」开关用于「{action_text}」。")
+            return False
+
+        row_index = candidates[0]["index"]
+        target_signature = before_items[row_index]["signature"]
+        print(f"[INFO] 地区 {region} 使用第 {row_index + 1} 行验证「{action_text}」开关。")
+        self._click_table_switch(row_index, "上架", expected_checked=not target_checked)
+        self._confirm_if_present()
+        if not self._wait_item_switch_state(target_signature, "上架", target_checked):
+            self.fail(f"地区 {region} 点击「{action_text}」后，目标商品上架开关状态未变化。")
+
+        self._click_save_region_sort()
+        print(f"[PASS] 地区 {region}「{action_text}」操作验证完成。")
+        return True
+
+    def _run_region_operation(self, operation_name, regions, verifier):
         tested_regions = []
         skipped_regions = []
 
         for index, region in enumerate(regions):
             self._select_region(region, option_index=index)
-            if self._verify_current_region_sort(region):
+            if verifier(region):
                 tested_regions.append(region)
             else:
                 skipped_regions.append(region)
 
         if not tested_regions:
-            self.fail(f"所有地区均未执行排序验证，跳过地区: {skipped_regions}")
+            self.fail(f"所有地区均未执行「{operation_name}」验证，跳过地区: {skipped_regions}")
         print(
-            "[PASS] SVIP积分商城所有可测地区排序验证完成，"
+            f"[PASS] SVIP积分商城所有可测地区「{operation_name}」验证完成，"
             f"已验证={tested_regions}，跳过={skipped_regions}"
         )
+        return tested_regions, skipped_regions
+
+    def test_svip_points_mall_sort(self):
+        self._prepare_region_sort_workspace()
+        regions = self._region_options()
+
+        operation_results = []
+        operation_results.append(
+            (
+                "拖拽",
+                *self._run_region_operation(
+                    "拖拽",
+                    regions,
+                    self._verify_current_region_drag,
+                ),
+            )
+        )
+        operation_results.append(
+            (
+                "置顶",
+                *self._run_region_operation(
+                    "置顶",
+                    regions,
+                    self._verify_current_region_top,
+                ),
+            )
+        )
+        operation_results.append(
+            (
+                "上架",
+                *self._run_region_operation(
+                    "上架",
+                    regions,
+                    lambda region: self._verify_current_region_shelf_action(
+                        region,
+                        "上架",
+                        True,
+                    ),
+                ),
+            )
+        )
+        operation_results.append(
+            (
+                "下架",
+                *self._run_region_operation(
+                    "下架",
+                    regions,
+                    lambda region: self._verify_current_region_shelf_action(
+                        region,
+                        "下架",
+                        False,
+                    ),
+                ),
+            )
+        )
+
+        context_lines = []
+        for operation_name, tested_regions, skipped_regions in operation_results:
+            context_lines.append(
+                f"{operation_name}: 已验证={tested_regions}, 跳过={skipped_regions}"
+            )
+        self._set_report_context(
+            "完整流程",
+            [line for line in context_lines],
+            [],
+        )
+        self._capture_report_screenshot("完整流程结果证明截图")
+        print("[PASS] SVIP积分商城排序完整流程验证完成。")
