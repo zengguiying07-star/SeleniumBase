@@ -2,6 +2,8 @@
 reports/allure-results/
 reports/allure-report/
 reports/*.html
+reports/*.log
+last_report.html
 
 # Python bytecode
 __pycache__/

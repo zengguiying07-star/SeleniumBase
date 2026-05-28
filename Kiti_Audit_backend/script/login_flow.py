@@ -90,12 +90,20 @@ class KitiAuditLoginFlowTest(BaseCase):
         app_markers = (
             ".sidebar-container",
             ".app-wrapper",
-            ".app-main",
             ".navbar",
             ".layout-container",
         )
         login_inputs = self._first_present(self.USERNAME_SELECTORS, timeout=1)
-        return any(self.is_element_present(marker) for marker in app_markers) and not login_inputs
+        try:
+            url = self.get_current_url() or ""
+        except Exception:
+            url = ""
+        on_login_page = "/login" in url
+        return (
+            any(self.is_element_present(marker) for marker in app_markers)
+            and not login_inputs
+            and not on_login_page
+        )
 
     def _wait_login_result(self, timeout=8):
         deadline = time.time() + timeout
@@ -238,8 +246,37 @@ class KitiAuditLoginFlowTest(BaseCase):
         if not username_sel or not password_sel:
             self.fail("登录页未找到账号或密码输入框。")
 
-        self.type(username_sel, self.USERNAME)
-        self.type(password_sel, self.PASSWORD)
+        # 审计后台登录页有 Vue 入场动画：input 父容器初始
+        # `transform: translate3d(0, ~100px, 0); opacity: 0` 被推到视口外，
+        # selenium 判定 not visible。先等动画结束（opacity 接近 1）再 type，
+        # 避免 wait_for_element_clickable 10s 超时。
+        self._wait_login_form_animation_done(username_sel, timeout=20)
+
+        try:
+            self.type(username_sel, self.USERNAME)
+            self.type(password_sel, self.PASSWORD)
+        except Exception as exc:
+            print(f"[WARN] type 失败 ({exc!r})，回退到 JS 直填账号/密码。")
+            self.execute_script(
+                r"""
+                const u = document.querySelector(arguments[0]);
+                const p = document.querySelector(arguments[1]);
+                const setVal = (el, v) => {
+                    if (!el) return;
+                    const proto = Object.getPrototypeOf(el);
+                    const setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
+                    setter.call(el, v);
+                    el.dispatchEvent(new Event('input', {bubbles: true}));
+                    el.dispatchEvent(new Event('change', {bubbles: true}));
+                };
+                setVal(u, arguments[2]);
+                setVal(p, arguments[3]);
+                """,
+                username_sel,
+                password_sel,
+                self.USERNAME,
+                self.PASSWORD,
+            )
         print(f"[INFO] 已填写账号 [{self.USERNAME}] / 密码 [{'*' * len(self.PASSWORD)}]")
 
         for attempt in range(1, self.MAX_RETRY + 1):
@@ -247,18 +284,51 @@ class KitiAuditLoginFlowTest(BaseCase):
                 print(f"[PASS] 已登录（重试前检测）: {self.get_current_url()}")
                 return
 
-            captcha_sel = self._first_present(self.CAPTCHA_SELECTORS, timeout=2)
-            captcha_img_sel = self._first_present(self.CAPTCHA_IMAGE_SELECTORS, timeout=2)
+            # 审计后台验证码 input/img 可能还在入场动画末尾，timeout 给宽一些。
+            captcha_sel = self._first_present(self.CAPTCHA_SELECTORS, timeout=10)
+            captcha_img_sel = self._first_present(self.CAPTCHA_IMAGE_SELECTORS, timeout=10)
+            print(
+                f"[INFO] attempt={attempt} captcha_sel={captcha_sel!r} "
+                f"captcha_img_sel={captcha_img_sel!r}"
+            )
             if captcha_sel and captcha_img_sel:
                 captcha_src = self.get_attribute(captcha_img_sel, "src")
+                if not captcha_src:
+                    # 兜底：用 JS 直接读 src
+                    captcha_src = self.execute_script(
+                        "return (document.querySelector(arguments[0]) || {}).src || '';",
+                        captcha_img_sel,
+                    )
                 code = self._ocr_captcha(captcha_src)
                 print(f"[INFO] 第 {attempt} 次识别验证码: {code!r}")
                 if not code or len(code) < 4:
                     self._refresh_captcha()
                     self.sleep(1.0)
                     continue
-                self.clear(captcha_sel)
-                self.type(captcha_sel, code)
+                try:
+                    self.clear(captcha_sel)
+                    self.type(captcha_sel, code)
+                except Exception as exc:
+                    print(f"[WARN] type 验证码失败 ({exc!r})，回退到 JS 直填。")
+                    self.execute_script(
+                        r"""
+                        const el = document.querySelector(arguments[0]);
+                        if (!el) return;
+                        const setter = Object.getOwnPropertyDescriptor(
+                            Object.getPrototypeOf(el), 'value'
+                        ).set;
+                        setter.call(el, arguments[1]);
+                        el.dispatchEvent(new Event('input', {bubbles: true}));
+                        el.dispatchEvent(new Event('change', {bubbles: true}));
+                        """,
+                        captcha_sel,
+                        code,
+                    )
+            else:
+                print(
+                    "[WARN] 未找到验证码 input/img，刷新页面后重试本轮。"
+                )
+                self.sleep(1.5)
 
             if not self._click_login_button():
                 if self._is_logged_in_session():
@@ -295,6 +365,53 @@ class KitiAuditLoginFlowTest(BaseCase):
             self.sleep(1.0)
 
         self.fail(f"重试 {self.MAX_RETRY} 次后仍未登录成功。")
+
+    def _wait_login_form_animation_done(self, anchor_selector, timeout=20):
+        """等待登录表单的入场动画播完（opacity → 1, translateY → 0）。
+
+        审计后台登录页 input 父容器初始
+        ``transform: translate3d(0, ~100px, 0); opacity: 0`` 被推到视口外，
+        selenium 判定 not visible，导致 self.type 10s 超时。
+        """
+        import time as _time
+
+        deadline = _time.time() + timeout
+        while _time.time() < deadline:
+            ready = self.execute_script(
+                r"""
+                const el = document.querySelector(arguments[0]);
+                if (!el) return false;
+                let node = el;
+                for (let i = 0; i < 8 && node; i++) {
+                    const style = window.getComputedStyle(node);
+                    const opacity = parseFloat(style.opacity);
+                    const transform = style.transform || '';
+                    if (opacity < 0.9) return false;
+                    const m = transform.match(/matrix\\(([^\\)]+)\\)/);
+                    if (m) {
+                        const parts = m[1].split(',').map(parseFloat);
+                        if (Math.abs(parts[5]) > 2) return false;
+                    }
+                    const m3d = transform.match(/matrix3d\\(([^\\)]+)\\)/);
+                    if (m3d) {
+                        const parts = m3d[1].split(',').map(parseFloat);
+                        if (Math.abs(parts[13]) > 2) return false;
+                    }
+                    node = node.parentElement;
+                }
+                const rect = el.getBoundingClientRect();
+                return rect.width > 0 && rect.height > 0
+                    && rect.top >= 0 && rect.top <= window.innerHeight;
+                """,
+                anchor_selector,
+            )
+            if ready:
+                return
+            _time.sleep(0.3)
+        print(
+            f"[WARN] 登录表单入场动画 {timeout}s 未达稳态，仍尝试继续填写"
+            "（type 会用 JS 兜底）。"
+        )
 
     @allure.epic("Kiti Audit Backend")
     @allure.feature("登录")
