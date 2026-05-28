@@ -7,9 +7,11 @@ python -m pytest Kiti_Audit_backend/script/test_report_management.py --headed -s
 PowerShell: $env:KITI_AUDIT_SUBMIT="0"; python -m pytest Kiti_Audit_backend/script/test_report_management.py --headed -s --html=reports/audit_report_management.html --self-contained-html
 """
 
+import json
 import os
 import time
 
+from allure_shim import allure
 from login_flow import KitiAuditLoginFlowTest
 from seleniumbase import BaseCase
 
@@ -17,6 +19,10 @@ BaseCase.main(__name__, __file__)
 KitiAuditLoginFlowTest.__test__ = False
 
 
+@allure.epic("Kiti Audit Backend")
+@allure.feature("举报管理")
+@allure.story("筛选与审核流程")
+@allure.severity(allure.severity_level.CRITICAL)
 class KitiAuditReportManagementTest(KitiAuditLoginFlowTest):
     __test__ = True
     test_login_only = None
@@ -1181,8 +1187,23 @@ class KitiAuditReportManagementTest(KitiAuditLoginFlowTest):
         print(f"[INFO] 审核状态复查完成: {checked or '无可选状态'}")
 
     def _capture_report_screenshot(self, name):
-        self._kiti_report_screenshot = self.driver.get_screenshot_as_base64()
+        try:
+            self._kiti_report_screenshot = self.driver.get_screenshot_as_base64()
+        except Exception as exc:
+            print(f"[WARN] 截屏采集失败: {exc!r}")
         self._kiti_report_screenshot_name = name
+        try:
+            self._kiti_report_url = self.driver.current_url
+        except Exception:
+            pass
+        try:
+            logs = self.driver.get_log("browser")
+            if logs:
+                self._kiti_report_browser_logs = "\n".join(
+                    f"[{e.get('level', 'INFO')}] {e.get('message', '')}" for e in logs
+                )
+        except Exception:
+            pass
         print(f"[INFO] 已采集测试报告截图: {name}")
 
     def _set_report_context(self, filter_results, audit_result, sample):
@@ -1199,12 +1220,32 @@ class KitiAuditReportManagementTest(KitiAuditLoginFlowTest):
         )
 
     def test_report_management_filters_and_audit(self):
-        self._open_report_management()
-        sample = self._initial_filter_sample()
-        self._run_single_filter_checks(sample)
-        self._run_combined_filter_check(sample)
-        audit_result = self._run_audit_detail_check()
-        self._run_status_filter_regression()
+        allure.attach(
+            json.dumps(
+                {
+                    "SUBMIT_AUDIT": self.SUBMIT_AUDIT,
+                    "AUDIT_RESULT": self.AUDIT_RESULT,
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            name="测试参数",
+            attachment_type=allure.attachment_type.JSON,
+        )
+
+        with allure.step("登录并打开「举报管理」页面"):
+            self._open_report_management()
+        with allure.step("采集初始筛选样本"):
+            sample = self._initial_filter_sample()
+        with allure.step("单项筛选验证（下拉项 / 有效值 / 无结果值）"):
+            self._run_single_filter_checks(sample)
+        with allure.step("组合筛选验证（筛选 / 修改 / 重置）"):
+            self._run_combined_filter_check(sample)
+        with allure.step("审核详情处理：进入详情、提交审核结论"):
+            audit_result = self._run_audit_detail_check()
+        with allure.step("审核后状态筛选回归校验"):
+            self._run_status_filter_regression()
+
         self._set_report_context(
             "初始样本 + 下拉检查 + 单项有效值 + 无结果值 + 状态轮询 + "
             "发布时间有效/未来/单边 + 组合筛选/修改/重置",

@@ -18,6 +18,7 @@ import re
 import time
 from pathlib import Path
 
+from allure_shim import allure
 from login_flow import KitiLoginFlowTest
 from selenium.webdriver.common.action_chains import ActionChains
 from seleniumbase import BaseCase
@@ -891,6 +892,20 @@ class KitiSendPushNonCrowdTest(KitiLoginFlowTest):
     def _capture_report_screenshot(self, name):
         self._kiti_report_screenshot = self.driver.get_screenshot_as_base64()
         self._kiti_report_screenshot_name = name
+        try:
+            self._kiti_report_url = self.driver.current_url
+        except Exception as exc:
+            print(f"[WARN] 采集报告 URL 失败: {exc!r}")
+        try:
+            entries = self.driver.get_log("browser") or []
+            if entries:
+                lines = [
+                    f"{entry.get('level', '')} {entry.get('message', '')}".strip()
+                    for entry in entries[-20:]
+                ]
+                self._kiti_report_browser_logs = "\n".join(lines)
+        except Exception:
+            pass
         print(f"[INFO] 已采集测试报告截图: {name}")
 
     def _set_report_context(self, params, messages):
@@ -910,6 +925,10 @@ class KitiSendPushNonCrowdTest(KitiLoginFlowTest):
             ]
         )
 
+    @allure.epic("Kiti Operation Backend")
+    @allure.feature("Push 管理")
+    @allure.story("非人群包发送 push")
+    @allure.severity(allure.severity_level.CRITICAL)
     def test_send_push_non_crowd(self):
         params = get_push_params(self.data)
         print(
@@ -918,24 +937,37 @@ class KitiSendPushNonCrowdTest(KitiLoginFlowTest):
             f"jump_type={params['jump_type']!r}, publish_scope={params['publish_scope']!r}, "
             f"cover_image={params['cover_image']!r}"
         )
+        allure.attach(
+            json.dumps(params, ensure_ascii=False, indent=2),
+            name="测试参数",
+            attachment_type=getattr(allure, "attachment_type", None)
+            and allure.attachment_type.JSON,
+        )
 
-        self._open_push_list()
-        self._open_add_dialog()
-        self._fill_push_dialog(params)
+        with allure.step("进入 push 列表页"):
+            self._open_push_list()
+        with allure.step("打开新增 push 弹窗"):
+            self._open_add_dialog()
+        with allure.step("填写 push 表单（标题/内容/封面/跳转/发布国家/发布时间）"):
+            self._fill_push_dialog(params)
 
         messages = []
         if self.SUBMIT_PUSH:
-            self._click_dialog_confirm()
-            messages = self._wait_submit_result()
-            print(f"[INFO] 提交后页面消息: {messages}")
-            self._wait_loading_done()
-            self.sleep(1.0)
-            if not self._table_has_text(params["title"]):
-                print(f"[WARN] 提交后列表首屏未直接匹配 push 标题: {params['title']!r}")
+            with allure.step("点击确认提交"):
+                self._click_dialog_confirm()
+            with allure.step("等待提交结果 toast"):
+                messages = self._wait_submit_result()
+                print(f"[INFO] 提交后页面消息: {messages}")
+            with allure.step("在 push 列表中验证标题已出现"):
+                self._wait_loading_done()
+                self.sleep(1.0)
+                if not self._table_has_text(params["title"]):
+                    print(f"[WARN] 提交后列表首屏未直接匹配 push 标题: {params['title']!r}")
             print("[PASS] 非人群包发送 push 流程执行完成")
         else:
-            self._click_dialog_cancel()
-            print("[INFO] KITI_PUSH_SEND_SUBMIT=0，仅完成填写验证，未提交。")
+            with allure.step("仅校验填写并取消（KITI_PUSH_SEND_SUBMIT=0）"):
+                self._click_dialog_cancel()
+                print("[INFO] KITI_PUSH_SEND_SUBMIT=0，仅完成填写验证，未提交。")
 
         self._set_report_context(params, messages)
         self._capture_report_screenshot("非人群包发送 push 结果")

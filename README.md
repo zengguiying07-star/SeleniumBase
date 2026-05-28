@@ -8,7 +8,6 @@
 <h1>SeleniumBase</h1>
 <p align="center"><a href="https://github.com/seleniumbase/SeleniumBase/"><img src="https://seleniumbase.github.io/cdn/img/nice_logo_8t.png" alt="SeleniumBase" width="424" /></a></p>
 <p align="center" class="hero__title"><b>一站式浏览器自动化框架：<br />网页爬取 / 测试 / 抓取 / 反检测</b></p>
-
 <p align="center"><a href="https://pypi.python.org/pypi/seleniumbase" target="_blank"><img src="https://img.shields.io/pypi/v/seleniumbase.svg?color=3399EE" alt="PyPI version" /></a> <a href="https://github.com/seleniumbase/SeleniumBase/actions" target="_blank"><img src="https://github.com/seleniumbase/SeleniumBase/workflows/CI%20build/badge.svg" alt="SeleniumBase GitHub Actions" /></a> <a href="https://seleniumbase.io"><img src="https://img.shields.io/badge/docs-seleniumbase.io-11BBAA.svg" alt="SeleniumBase Docs" /></a> <a href="https://pepy.tech/projects/seleniumbase?timeRange=threeMonths&category=version&includeCIDownloads=true&granularity=daily&viewType=line&versions=*" target="_blank"><img src="https://static.pepy.tech/badge/seleniumbase" alt="SeleniumBase PyPI downloads" /></a> <a href="https://discord.gg/EdhQTn3EyE" target="_blank"><img src="https://img.shields.io/discord/727927627830001734?color=7289DA&label=Discord&logo=discord&logoColor=white"/></a></p>
 <p align="center"></p>
 
@@ -49,6 +48,8 @@
 </p>
 
 📊 <a href="https://github.com/seleniumbase/SeleniumBase/"><b translate="no">SeleniumBase</b></a> 是基于 Python 与 <a href="https://docs.pytest.org/en/latest/how-to/usage.html">pytest</a> 的完整浏览器自动化与测试框架，包含反检测（Stealth）选项与其它高级特性。
+
+> 🏷️ **本仓库定制**：在上游 SeleniumBase 基础上，为 Kiti 运营/审计后台沉淀了一套带 Allure 报告增强的自动化用例（登录、货币发放、push、白名单、举报审核等）。直接跳转 → [**Kiti 后台自动化（本仓库定制）**](#kiti-后台自动化本仓库定制)。
 
 🐙 反检测模式：<a translate="no" href="https://github.com/seleniumbase/SeleniumBase/blob/master/help_docs/uc_mode.md">UC 模式</a> 与 <a translate="no" href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/ReadMe.md"><b>CDP 模式</b></a> 可绕过机器人检测、处理验证码（CAPTCHA），并调用 <a href="https://chromedevtools.github.io/devtools-protocol/" translate="no">Chrome Devtools Protocol</a> 中的方法。CDP 模式包含 <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/examples/cdp_mode/playwright/ReadMe.md"><b><span translate="no">Stealthy Playwright Mode</span></b></a>，可让 Playwright 具备隐身能力。
 
@@ -1415,10 +1416,167 @@ pytest --reruns=1 --reruns-delay=1
 
 --------
 
-<h3><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> 结语</h3>
+<h2><img src="https://seleniumbase.github.io/img/logo7.png" title="SeleniumBase" width="32" /> Kiti 后台自动化（本仓库定制）</h2>
 
-<p>
-<div><b>看到问题，请大胆反馈！</b></div>
+> 本节介绍仓库在上游 SeleniumBase 之上为 **Kiti 运营/审计后台** 沉淀的自动化体系，包括用例目录、运行方式、Allure 报告增强、以及如何扩展新脚本。
+> 如果你只是想了解 SeleniumBase 框架本身，可以跳过本节。
+
+<h3>🗂️ 仓库目录概览</h3>
+
+```text
+Kiti_Operation_backend/                # 运营后台测试套件
+├── script/
+│   ├── conftest.py                    # pytest-html + Allure 双报告 hooks
+│   ├── allure_shim.py                 # Allure no-op fallback（未装 allure-pytest 时降级）
+│   ├── login_flow.py                  # 登录基类 + test_login_only
+│   ├── issue_gold.py / issue_merchant_gold.py / issue_points.py
+│   ├── issue_svip_points.py / issue_game_coin.py        # 单笔货币发放
+│   ├── test_anchor_join_guild.py      # 主播入会
+│   ├── test_game_white_list.py        # 游戏白名单
+│   ├── test_svip_points_mall_sort.py  # SVIP 积分商城排序
+│   ├── test_send_push_non_crowd.py    # 非人群包 push
+│   └── test_send_push_crowd.py        # 人群包 push（继承非人群包）
+└── test_data/                         # 测试附件（cover_tr.png、模板.txt 等）
+
+Kiti_Audit_backend/                    # 审计后台测试套件
+└── script/
+    ├── conftest.py
+    ├── allure_shim.py
+    ├── login_flow.py                  # 审计后台登录基类
+    └── test_report_management.py      # 举报管理：筛选 + 审核流程
+
+reports/                               # 运行产物（已在 .gitignore 忽略）
+├── allure-results/                    # Allure 原始结果
+└── allure-report/                     # allure generate 后的可视化报告
+```
+
+<h3>🚀 安装项目依赖</h3>
+
+```zsh
+# 1) 安装 SeleniumBase + 业务依赖
+pip install -r requirements.txt
+pip install ddddocr            # 登录验证码 OCR
+
+# 2) 安装 Allure（报告核心）
+pip install allure-pytest      # 用例运行时写 allure-results
+# 安装 Allure 命令行（任选其一）
+npm install -g allure-commandline      # 需要 Java 11+
+# 或 scoop install allure                # Windows
+# 或 brew install allure                 # macOS
+```
+
+<h3>🧪 现有用例 & Allure 标签</h3>
+
+| 文件 | epic | feature | story | severity |
+| --- | --- | --- | --- | --- |
+| `Kiti_Operation_backend/script/login_flow.py::test_login_only` | Kiti Operation Backend | 登录 | 运营后台登录流程 | BLOCKER |
+| `issue_gold.py::test_issue_gold_single` | Kiti Operation Backend | 货币管理 | 单笔发放金币 | CRITICAL |
+| `issue_merchant_gold.py::test_issue_merchant_gold_single` | Kiti Operation Backend | 货币管理 | 单笔发放币商金币 | CRITICAL |
+| `issue_points.py::test_issue_points_single` | Kiti Operation Backend | 货币管理 | 单笔发放积分 | CRITICAL |
+| `issue_svip_points.py::test_issue_svip_points_single` | Kiti Operation Backend | 货币管理 | 单笔发放 SVIP 积分 | CRITICAL |
+| `issue_game_coin.py::test_issue_game_coin_single` | Kiti Operation Backend | 货币管理 | 单笔发放游戏币 | CRITICAL |
+| `test_anchor_join_guild.py::test_anchor_join_guild` | Kiti Operation Backend | 主播管理 | 主播入会 | CRITICAL |
+| `test_game_white_list.py::test_add_game_white_list_user` | Kiti Operation Backend | 游戏管理 | 新增游戏白名单 | CRITICAL |
+| `test_svip_points_mall_sort.py::test_svip_points_mall_sort` | Kiti Operation Backend | SVIP 积分商城 | 商品排序（拖拽/置顶/上架/下架） | CRITICAL |
+| `test_send_push_non_crowd.py::test_send_push_non_crowd` | Kiti Operation Backend | Push 管理 | 非人群包发送 push | CRITICAL |
+| `test_send_push_crowd.py::test_send_push_crowd` | Kiti Operation Backend | Push 管理 | 人群包发送 push | CRITICAL |
+| `Kiti_Audit_backend/script/login_flow.py::test_login_only` | Kiti Audit Backend | 登录 | 审计后台登录流程 | BLOCKER |
+| `test_report_management.py::test_report_management_filters_and_audit` | Kiti Audit Backend | 举报管理 | 筛选与审核流程 | CRITICAL |
+
+<h3>▶️ 运行用例</h3>
+
+```zsh
+# 单条用例（运营后台 - 非人群包 push）
+python -m pytest Kiti_Operation_backend/script/test_send_push_non_crowd.py --headed -s
+
+# 整个运营后台套件 + 双报告（pytest-html + Allure）
+python -m pytest Kiti_Operation_backend/script `
+  --headed `
+  --alluredir=reports/allure-results `
+  --html=reports/operation.html --self-contained-html
+
+# 同时跑两个 backend：因为两个目录各有一份 login_flow.py（模块名冲突），
+# 推荐分别指定文件而不是父目录
+python -m pytest `
+  Kiti_Operation_backend/script `
+  Kiti_Audit_backend/script/test_report_management.py `
+  --alluredir=reports/allure-results
+
+# 生成并打开 Allure 报告
+allure generate reports/allure-results -o reports/allure-report --clean
+allure open reports/allure-report
+# 或一步起服务
+allure serve reports/allure-results
+
+# 按 Allure 标签筛选（只跑「货币管理」）
+python -m pytest Kiti_Operation_backend/script --allure-features="货币管理"
+# 只跑非阻塞 + 严重级别
+python -m pytest Kiti_Operation_backend/script --allure-severities=blocker,critical
+
+# 数据驱动（货币发放类用例统一通过 --data 传 id/amount）
+python -m pytest Kiti_Operation_backend/script/issue_gold.py --headed -s `
+  --data="id=100019417,amount=1000"
+
+# 不真实提交（仅做填写验证，避免污染测试环境）
+$env:KITI_ANCHOR_JOIN_SUBMIT="0"
+$env:KITI_GAME_WHITE_LIST_SUBMIT="0"
+$env:KITI_AUDIT_SUBMIT="0"
+python -m pytest Kiti_Operation_backend/script/test_anchor_join_guild.py --headed -s
+```
+
+<h3>📊 Allure 增强机制</h3>
+
+仓库在 `Kiti_*_backend/script/conftest.py` 里做了三件事，让所有用例**默认**就拥有体面的 Allure 报告：
+
+1. **自动注入默认标签**：若用例没有显式声明，`pytest_collection_modifyitems` 会按 `epic = Kiti Operation/Audit Backend`、`feature = <模块名推导>`、`story = <类名推导>` 自动补齐。
+2. **自动附加证据**：在 `pytest_runtest_makereport` 中把以下内容统一附到 Allure 报告 + pytest-html：
+   - 失败/结束截图（PNG）
+   - 当前页面 URL（TEXT）
+   - 浏览器 console logs（TEXT）
+   - 业务上下文 `_kiti_report_context`（TEXT）
+3. **driver 退出后仍可附件**：用例在执行过程中把上述数据写入 `self._kiti_report_screenshot / _kiti_report_url / _kiti_report_browser_logs`，conftest 在生成报告时优先读取这些实例字段——即便此时 `driver` 已被关闭也不影响。
+
+每个用例脚本通过 `from allure_shim import allure` 引入 Allure：
+
+```python
+from allure_shim import allure
+
+class KitiIssueGoldTest(BaseCase):
+    @allure.epic("Kiti Operation Backend")
+    @allure.feature("货币管理")
+    @allure.story("单笔发放金币")
+    @allure.severity(allure.severity_level.CRITICAL)
+    def test_issue_gold_single(self):
+        allure.attach(
+            json.dumps({"user_id": uid, "amount": amount}, ensure_ascii=False),
+            name="测试参数",
+            attachment_type=allure.attachment_type.JSON,
+        )
+        with allure.step("登录运营后台并进入「货币发放」页"):
+            ...
+        with allure.step("打开「单笔发放」弹窗并填写表单"):
+            ...
+        with allure.step("提交并验证发放成功提示"):
+            ...
+```
+
+`allure_shim` 在未安装 `allure-pytest` 时会自动降级为 no-op，**保证脚本在任意环境都能直接 `python xxx.py` 跑通**，不会因为缺包炸掉业务流程。
+
+> ⚠️ 注意：基类（`KitiLoginFlowTest` / `KitiAuditLoginFlowTest`）和会被继承的脚本（`KitiSendPushNonCrowdTest`）的 Allure 标签放在 **方法级**，避免子类继承后 epic/feature/story **叠加到两组**，让 Allure 侧边栏出现重复分类。
+
+<h3>🆕 新增一个业务脚本</h3>
+
+参考 `.cursor/skills/seleniumbase-unit-tests/SKILL.md` 中的「SeleniumBase 单测开发流程」，简版步骤：
+
+1. 在 `Kiti_Operation_backend/script/` 下新建 `test_<feature>.py`，继承 `KitiLoginFlowTest`（自动复用登录 + 验证码识别）。
+2. 顶部 `from allure_shim import allure` + `from login_flow import KitiLoginFlowTest`。
+3. `class` 加 `@allure.epic/feature/story/severity` 四件套；`test_*` 方法用 `with allure.step("...")` 拆步骤；入参用 `allure.attach(JSON)` 附在报告里。
+4. 在测试末尾设置 `self._kiti_report_url / _kiti_report_browser_logs / _kiti_report_context` + `_kiti_report_screenshot`（或调用脚本里的 `_capture_report_screenshot` 帮助函数）。
+5. 失败前先 `_capture_report_screenshot(...)` 再 `self.fail(...)`，确保 Allure 失败 step 里能看到截图证据。
+6. 跑一次 `python -m pytest <path> --headed --alluredir=reports/allure-results` 验证标签和附件。
+
+--------
+
 <div><a href="https://github.com/seleniumbase/SeleniumBase/issues?q=is%3Aissue+is%3Aclosed"><img src="https://img.shields.io/github/issues-closed-raw/seleniumbase/SeleniumBase.svg?color=22BB88" title="Closed Issues" /></a> <a href="https://github.com/seleniumbase/SeleniumBase/pulls?q=is%3Apr+is%3Aclosed"><img src="https://img.shields.io/github/issues-pr-closed/seleniumbase/SeleniumBase.svg?logo=github&logoColor=white&color=22BB99" title="Closed Pull Requests" /></a></div>
 </p>
 
@@ -1432,9 +1590,6 @@ pytest --reruns=1 --reruns-delay=1
 <span><a href="https://discord.gg/EdhQTn3EyE"><img src="https://seleniumbase.github.io/other/discord_icon.png" title="SeleniumBase on Discord" alt="SeleniumBase on Discord" width="66" /></a></span>
 <span><a href="https://www.facebook.com/SeleniumBase"><img src="https://seleniumbase.io/img/social/share_facebook.svg" title="SeleniumBase on Facebook" alt="SeleniumBase on Facebook" width="62" /></a></span>
 </div></p>
-
-<p><div><b><a href="https://github.com/mdmintz">https://github.com/mdmintz</a></b></div></p>
-
 <div><a href="https://github.com/seleniumbase/SeleniumBase/"><img src="https://seleniumbase.github.io/cdn/img/super_logo_sb3.png" title="SeleniumBase" width="310" /></a></div>
 <div><a href="https://seleniumbase.io"><img src="https://img.shields.io/badge/docs-seleniumbase.io-11BBAA.svg" alt="SeleniumBase Docs" /></a> <a href="https://github.com/seleniumbase/SeleniumBase/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-22BBCC.svg" title="SeleniumBase" /></a> <a href="https://github.com/seleniumbase/SeleniumBase/stargazers"><img src="https://img.shields.io/github/stars/seleniumbase/seleniumbase.svg?color=19A57B" title="Stargazers" /></a></div>
 <div><a href="https://github.com/seleniumbase/SeleniumBase"><img src="https://img.shields.io/badge/tested%20with-SeleniumBase-04C38E.svg" alt="Tested with SeleniumBase" /></a> <img src="https://views.whatilearened.today/views/github/seleniumbase/SeleniumBase.svg" width="98px" height="20px" alt="Views" /></div>

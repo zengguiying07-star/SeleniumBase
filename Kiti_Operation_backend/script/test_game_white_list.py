@@ -14,6 +14,7 @@ import os
 import re
 import time
 
+from allure_shim import allure
 from login_flow import KitiLoginFlowTest
 from seleniumbase import BaseCase
 
@@ -71,6 +72,10 @@ def get_game_white_list_params(raw_data, script_name):
     raise ValueError("缺少游戏白名单用户 ID。\n示例: " + example)
 
 
+@allure.epic("Kiti Operation Backend")
+@allure.feature("游戏管理")
+@allure.story("新增游戏白名单")
+@allure.severity(allure.severity_level.CRITICAL)
 class KitiGameWhiteListAddTest(KitiLoginFlowTest):
     __test__ = True
     test_login_only = None
@@ -558,8 +563,23 @@ class KitiGameWhiteListAddTest(KitiLoginFlowTest):
         )
 
     def _capture_report_screenshot(self, name):
-        self._kiti_report_screenshot = self.driver.get_screenshot_as_base64()
+        try:
+            self._kiti_report_screenshot = self.driver.get_screenshot_as_base64()
+        except Exception as exc:
+            print(f"[WARN] 截屏采集失败: {exc!r}")
         self._kiti_report_screenshot_name = name
+        try:
+            self._kiti_report_url = self.driver.current_url
+        except Exception:
+            pass
+        try:
+            logs = self.driver.get_log("browser")
+            if logs:
+                self._kiti_report_browser_logs = "\n".join(
+                    f"[{e.get('level', 'INFO')}] {e.get('message', '')}" for e in logs
+                )
+        except Exception:
+            pass
         print(f"[INFO] 已采集测试报告截图: {name}")
 
     def _set_report_context(self, user_id, remark, messages):
@@ -580,23 +600,39 @@ class KitiGameWhiteListAddTest(KitiLoginFlowTest):
             "test_game_white_list.py",
         )
         print(f"[INFO] 待新增游戏白名单用户: {user_id}, remark={remark!r}")
+        allure.attach(
+            json.dumps(
+                {"user_id": user_id, "remark": remark, "submit": self.SUBMIT_ADD},
+                ensure_ascii=False,
+                indent=2,
+            ),
+            name="测试参数",
+            attachment_type=allure.attachment_type.JSON,
+        )
 
-        self._open_game_white_list()
-        self._open_add_dialog()
-        self._fill_add_dialog(user_id, remark)
+        with allure.step("登录并进入游戏白名单页"):
+            self._open_game_white_list()
+        with allure.step("打开「新增白名单」弹窗"):
+            self._open_add_dialog()
+        with allure.step("填写用户 ID / 备注"):
+            self._fill_add_dialog(user_id, remark)
 
         messages = []
         if self.SUBMIT_ADD:
-            self._click_dialog_confirm()
-            messages = self._wait_submit_result()
-            print(f"[INFO] 提交后页面消息: {messages}")
-            self._query_user_id(user_id)
-            if not self._table_has_user_id(user_id):
-                self.fail(f"提交成功后未在游戏白名单列表中找到用户 ID: {user_id}")
-            print("[PASS] 新增游戏白名单流程执行成功")
+            with allure.step("提交新增并校验列表中存在该用户"):
+                self._click_dialog_confirm()
+                messages = self._wait_submit_result()
+                print(f"[INFO] 提交后页面消息: {messages}")
+                self._query_user_id(user_id)
+                if not self._table_has_user_id(user_id):
+                    self._set_report_context(user_id, remark, messages)
+                    self._capture_report_screenshot("游戏白名单新增结果")
+                    self.fail(f"提交成功后未在游戏白名单列表中找到用户 ID: {user_id}")
+                print("[PASS] 新增游戏白名单流程执行成功")
         else:
-            self._click_dialog_cancel()
-            print("[INFO] KITI_GAME_WHITE_LIST_SUBMIT=0，仅完成填写验证，未提交。")
+            with allure.step("KITI_GAME_WHITE_LIST_SUBMIT=0：取消提交，仅完成填写验证"):
+                self._click_dialog_cancel()
+                print("[INFO] KITI_GAME_WHITE_LIST_SUBMIT=0，仅完成填写验证，未提交。")
 
         self._set_report_context(user_id, remark, messages)
         self._capture_report_screenshot("游戏白名单新增结果")

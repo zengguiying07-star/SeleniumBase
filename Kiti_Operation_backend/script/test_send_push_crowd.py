@@ -12,10 +12,12 @@ python -m pytest Kiti_Operation_backend/script/test_send_push_crowd.py --headed 
 PowerShell: $env:KITI_PUSH_SEND_SUBMIT="0"; python -m pytest Kiti_Operation_backend/script/test_send_push_crowd.py --headed -s
 """
 
+import json
 import os
 import re
 from pathlib import Path
 
+from allure_shim import allure
 from seleniumbase import BaseCase
 from test_send_push_non_crowd import (
     KitiSendPushNonCrowdTest,
@@ -75,6 +77,10 @@ def get_push_crowd_params(raw_data):
     return params
 
 
+@allure.epic("Kiti Operation Backend")
+@allure.feature("Push 管理")
+@allure.story("人群包发送 push")
+@allure.severity(allure.severity_level.CRITICAL)
 class KitiSendPushCrowdTest(KitiSendPushNonCrowdTest):
     __test__ = True
     test_login_only = None
@@ -186,24 +192,37 @@ class KitiSendPushCrowdTest(KitiSendPushNonCrowdTest):
             f"jump_type={params['jump_type']!r}, publish_scope={params['publish_scope']!r}, "
             f"cover_image={params['cover_image']!r}, package_file={params['package_file']!r}"
         )
+        allure.attach(
+            json.dumps(params, ensure_ascii=False, indent=2),
+            name="测试参数",
+            attachment_type=getattr(allure, "attachment_type", None)
+            and allure.attachment_type.JSON,
+        )
 
-        self._open_push_list()
-        self._open_add_dialog()
-        self._fill_push_dialog(params)
+        with allure.step("进入 push 列表页"):
+            self._open_push_list()
+        with allure.step("打开新增 push 弹窗"):
+            self._open_add_dialog()
+        with allure.step("填写 push 表单（含上传发布人群包模板）"):
+            self._fill_push_dialog(params)
 
         messages = []
         if self.SUBMIT_PUSH:
-            self._click_dialog_confirm()
-            messages = self._wait_submit_result()
-            print(f"[INFO] 提交后页面消息: {messages}")
-            self._wait_loading_done()
-            self.sleep(1.0)
-            if not self._table_has_text(params["title"]):
-                print(f"[WARN] 提交后列表首屏未直接匹配 push 标题: {params['title']!r}")
+            with allure.step("点击确认提交"):
+                self._click_dialog_confirm()
+            with allure.step("等待提交结果 toast"):
+                messages = self._wait_submit_result()
+                print(f"[INFO] 提交后页面消息: {messages}")
+            with allure.step("在 push 列表中验证标题已出现"):
+                self._wait_loading_done()
+                self.sleep(1.0)
+                if not self._table_has_text(params["title"]):
+                    print(f"[WARN] 提交后列表首屏未直接匹配 push 标题: {params['title']!r}")
             print("[PASS] 人群包发送 push 流程执行完成")
         else:
-            self._click_dialog_cancel()
-            print("[INFO] KITI_PUSH_SEND_SUBMIT=0，仅完成填写验证，未提交。")
+            with allure.step("仅校验填写并取消（KITI_PUSH_SEND_SUBMIT=0）"):
+                self._click_dialog_cancel()
+                print("[INFO] KITI_PUSH_SEND_SUBMIT=0，仅完成填写验证，未提交。")
 
         self._set_report_context(params, messages)
         self._capture_report_screenshot("人群包发送 push 结果")

@@ -4,6 +4,7 @@ import base64
 import re
 import time
 
+from allure_shim import allure
 from seleniumbase import BaseCase
 
 BaseCase.main(__name__, __file__)
@@ -151,7 +152,26 @@ class KitiLoginFlowTest(BaseCase):
 
         self.fail(f"重试 {self.MAX_RETRY} 次后仍未登录成功。")
 
+    @allure.epic("Kiti Operation Backend")
+    @allure.feature("登录")
+    @allure.story("运营后台登录流程")
+    @allure.severity(allure.severity_level.BLOCKER)
     def test_login_only(self):
-        self._login()
-        self.save_screenshot_to_logs("login_flow_success.png")
+        with allure.step(f"打开登录页并完成登录（账号 {self.USERNAME}）"):
+            self._login()
+        with allure.step("采集登录成功截图"):
+            self.save_screenshot_to_logs("login_flow_success.png")
+            try:
+                self._kiti_report_screenshot = self.driver.get_screenshot_as_base64()
+                self._kiti_report_screenshot_name = "登录成功截图"
+                self._kiti_report_url = self.driver.current_url
+            except Exception as exc:
+                print(f"[WARN] 采集登录报告证据失败: {exc!r}")
+            self._kiti_report_context = "\n".join(
+                [
+                    "操作类型: 运营后台登录验证",
+                    f"账号: {self.USERNAME}",
+                    f"当前 URL: {self.get_current_url()}",
+                ]
+            )
         print("[PASS] 登录流程执行完成")

@@ -6,6 +6,7 @@ python -m pytest Kiti_Operation_backend/test_svip_points_mall_sort.py --headed -
 
 import time
 
+from allure_shim import allure
 from login_flow import KitiLoginFlowTest
 from seleniumbase import BaseCase
 from selenium.webdriver.common.action_chains import ActionChains
@@ -14,6 +15,10 @@ BaseCase.main(__name__, __file__)
 KitiLoginFlowTest.__test__ = False
 
 
+@allure.epic("Kiti Operation Backend")
+@allure.feature("SVIP 积分商城")
+@allure.story("商品排序（拖拽 / 置顶 / 上架 / 下架）")
+@allure.severity(allure.severity_level.CRITICAL)
 class KitiSvipPointsMallSortTest(KitiLoginFlowTest):
     __test__ = True
     test_login_only = None
@@ -812,8 +817,23 @@ class KitiSvipPointsMallSortTest(KitiLoginFlowTest):
         self._wait_region_sort_workspace()
 
     def _capture_report_screenshot(self, name):
-        self._kiti_report_screenshot = self.driver.get_screenshot_as_base64()
+        try:
+            self._kiti_report_screenshot = self.driver.get_screenshot_as_base64()
+        except Exception as exc:
+            print(f"[WARN] 截屏采集失败: {exc!r}")
         self._kiti_report_screenshot_name = name
+        try:
+            self._kiti_report_url = self.driver.current_url
+        except Exception:
+            pass
+        try:
+            logs = self.driver.get_log("browser")
+            if logs:
+                self._kiti_report_browser_logs = "\n".join(
+                    f"[{e.get('level', 'INFO')}] {e.get('message', '')}" for e in logs
+                )
+        except Exception:
+            pass
         print(f"[INFO] 已采集测试报告截图: {name}")
 
     def _set_report_context(self, operation_name, tested_regions, skipped_regions):
@@ -1268,58 +1288,63 @@ class KitiSvipPointsMallSortTest(KitiLoginFlowTest):
         return tested_regions, skipped_regions
 
     def test_svip_points_mall_sort(self):
-        self._prepare_region_sort_workspace()
-        regions = self._region_options()
+        with allure.step("登录并进入 SVIP 积分商城排序工作区"):
+            self._prepare_region_sort_workspace()
+            regions = self._region_options()
 
         operation_results = []
-        operation_results.append(
-            (
-                "拖拽",
-                *self._run_region_operation(
+        with allure.step("操作 ① 拖拽：跨所有地区验证拖拽排序"):
+            operation_results.append(
+                (
                     "拖拽",
-                    regions,
-                    self._verify_current_region_drag,
-                ),
+                    *self._run_region_operation(
+                        "拖拽",
+                        regions,
+                        self._verify_current_region_drag,
+                    ),
+                )
             )
-        )
-        operation_results.append(
-            (
-                "置顶",
-                *self._run_region_operation(
+        with allure.step("操作 ② 置顶：跨所有地区验证置顶"):
+            operation_results.append(
+                (
                     "置顶",
-                    regions,
-                    self._verify_current_region_top,
-                ),
+                    *self._run_region_operation(
+                        "置顶",
+                        regions,
+                        self._verify_current_region_top,
+                    ),
+                )
             )
-        )
-        operation_results.append(
-            (
-                "上架",
-                *self._run_region_operation(
+        with allure.step("操作 ③ 上架：跨所有地区验证上架"):
+            operation_results.append(
+                (
                     "上架",
-                    regions,
-                    lambda region: self._verify_current_region_shelf_action(
-                        region,
+                    *self._run_region_operation(
                         "上架",
-                        True,
+                        regions,
+                        lambda region: self._verify_current_region_shelf_action(
+                            region,
+                            "上架",
+                            True,
+                        ),
                     ),
-                ),
+                )
             )
-        )
-        operation_results.append(
-            (
-                "下架",
-                *self._run_region_operation(
+        with allure.step("操作 ④ 下架：跨所有地区验证下架"):
+            operation_results.append(
+                (
                     "下架",
-                    regions,
-                    lambda region: self._verify_current_region_shelf_action(
-                        region,
+                    *self._run_region_operation(
                         "下架",
-                        False,
+                        regions,
+                        lambda region: self._verify_current_region_shelf_action(
+                            region,
+                            "下架",
+                            False,
+                        ),
                     ),
-                ),
+                )
             )
-        )
 
         context_lines = []
         for operation_name, tested_regions, skipped_regions in operation_results:

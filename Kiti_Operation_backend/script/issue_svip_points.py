@@ -7,15 +7,21 @@ python -m pytest examples/Kiti_Operation_backend/issue_svip_points.py --headed -
 """
 
 import base64
+import json
 import re
 import time
 
+from allure_shim import allure
 from issue_params import get_issue_params
 from seleniumbase import BaseCase
 
 BaseCase.main(__name__, __file__)
 
 
+@allure.epic("Kiti Operation Backend")
+@allure.feature("货币管理")
+@allure.story("单笔发放 SVIP 积分")
+@allure.severity(allure.severity_level.CRITICAL)
 class KitiIssueSvipPointsTest(BaseCase):
     URL = "https://operation-manage.test.4dim.ai/#/welcome?disable_sso=true"
     USERNAME = "hemanning"
@@ -358,38 +364,64 @@ class KitiIssueSvipPointsTest(BaseCase):
         target_user_id, amount = get_issue_params(
             self.data, "issue_svip_points.py"
         )
-        self._login()
-        self.wait_for_element_visible(".sidebar-container", timeout=15)
-
-        self._click_sidebar_text("支付 & 货币相关")
-        self._click_sidebar_text("货币管理")
-
-        href_sel = 'a[href="#/wallet/recharge-and-coin/gold-transaction-task"]'
-        if self.is_element_visible(href_sel):
-            self.js_click(href_sel)
-        else:
-            self._click_sidebar_text("货币发放")
-        self.sleep(2.0)
-        if "gold-transaction-task" not in self.get_current_url():
-            self.open(self.CURRENCY_ISSUE_URL)
-            self.sleep(2.0)
-
-        self._switch_to_single_issue_tab()
-        self._wait_single_issue_dialog()
-        print(f"[INFO] 发放对象: {target_user_id}，变动数额={amount}")
-        self._fill_single_issue_form(target_user_id, amount)
-        self._click_confirm()
-        self.sleep(2.0)
-
-        msgs = self._read_message_text()
-        print(f"[INFO] 提交后页面消息: {msgs}")
-        success = any(
-            ("成功" in m)
-            or ("提交" in m)
-            or ("已发放" in m)
-            or (m.strip().lower() == "success")
-            for m in msgs
+        allure.attach(
+            json.dumps(
+                {"user_id": target_user_id, "amount": amount, "currency": self.CURRENCY_TYPE},
+                ensure_ascii=False,
+                indent=2,
+            ),
+            name="测试参数",
+            attachment_type=allure.attachment_type.JSON,
         )
-        if not success:
-            self.fail(f"未识别到发放成功提示，当前消息: {msgs}")
+
+        with allure.step("登录运营后台并进入「货币发放」页"):
+            self._login()
+            self.wait_for_element_visible(".sidebar-container", timeout=15)
+            self._click_sidebar_text("支付 & 货币相关")
+            self._click_sidebar_text("货币管理")
+
+            href_sel = 'a[href="#/wallet/recharge-and-coin/gold-transaction-task"]'
+            if self.is_element_visible(href_sel):
+                self.js_click(href_sel)
+            else:
+                self._click_sidebar_text("货币发放")
+            self.sleep(2.0)
+            if "gold-transaction-task" not in self.get_current_url():
+                self.open(self.CURRENCY_ISSUE_URL)
+                self.sleep(2.0)
+
+        with allure.step(f"打开「单笔发放」弹窗并填写 {self.CURRENCY_TYPE} 发放表单"):
+            self._switch_to_single_issue_tab()
+            self._wait_single_issue_dialog()
+            print(f"[INFO] 发放对象: {target_user_id}，变动数额={amount}")
+            self._fill_single_issue_form(target_user_id, amount)
+
+        with allure.step("提交并验证发放成功提示"):
+            self._click_confirm()
+            self.sleep(2.0)
+            msgs = self._read_message_text()
+            print(f"[INFO] 提交后页面消息: {msgs}")
+            success = any(
+                ("成功" in m)
+                or ("提交" in m)
+                or ("已发放" in m)
+                or (m.strip().lower() == "success")
+                for m in msgs
+            )
+            try:
+                self._kiti_report_screenshot = self.driver.get_screenshot_as_base64()
+                self._kiti_report_screenshot_name = "发放 SVIP 积分结果"
+                self._kiti_report_url = self.driver.current_url
+            except Exception as exc:
+                print(f"[WARN] 采集报告证据失败: {exc!r}")
+            self._kiti_report_context = "\n".join(
+                [
+                    f"操作类型: 单笔发放 {self.CURRENCY_TYPE}",
+                    f"用户 ID: {target_user_id}",
+                    f"变动数额: {amount}",
+                    f"页面消息: {msgs}",
+                ]
+            )
+            if not success:
+                self.fail(f"未识别到发放成功提示，当前消息: {msgs}")
         print("[PASS] 发放 SVIP 积分流程执行成功")

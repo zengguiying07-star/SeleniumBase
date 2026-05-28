@@ -1,0 +1,22 @@
+# Allure & test reports working artifacts
+reports/allure-results/
+reports/allure-report/
+reports/*.html
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*.pyo
+
+# SeleniumBase runtime artifacts
+latest_logs/
+downloaded_files/
+visual_baseline/
+saved_charts/
+saved_presentations/
+saved_html_reports/
+assets/
+
+# Editor / OS
+.DS_Store
+Thumbs.db

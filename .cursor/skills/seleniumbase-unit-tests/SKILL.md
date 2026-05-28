@@ -1,6 +1,6 @@
 ---
 name: seleniumbase-unit-tests
-description: 遵循 SeleniumBase 和 pytest 的 Web 自动化测试流程，完成测试编写、运行、稳定性诊断、Case Plans 用例计划编写和 pytest-html 报告生成。用于新增、编辑、运行或调试 Web UI 自动化测试，尤其适用于 BaseCase、sb fixture、浏览器会话、登录态复用、截图证据、报告附件、dashboard、rerun 和稳定性排查场景。
+description: 遵循 SeleniumBase 和 pytest 的 Web 自动化测试流程，完成测试编写、运行、稳定性诊断、Case Plans 用例计划编写、Allure 与 pytest-html 报告生成。用于新增、编辑、运行或调试 Web UI 自动化测试，尤其适用于 BaseCase、sb fixture、浏览器会话、登录态复用、截图证据、报告附件（Allure step/attach/epic/feature/story/severity）、dashboard、rerun 和稳定性排查场景。
 ---
 
 # SeleniumBase
@@ -37,10 +37,51 @@ python -m pytest <test_path>::<ClassName>::<test_method> --headed -s
 python -m pytest <test_path> --co -q
 ```
 
-生成独立 HTML 报告：
+生成 Allure 结果（推荐，团队共享 + 历史趋势）：
+
+```bash
+python -m pytest <test_path_or_node> -v -s --alluredir=reports/allure-results
+allure generate reports/allure-results -o reports/allure-report --clean
+allure open reports/allure-report
+```
+
+生成单文件 pytest-html 报告（本地存档 / IM 分享）：
 
 ```bash
 python -m pytest <test_path_or_node> -v -s --html=reports/<report_name>.html --self-contained-html
+```
+
+两者可同时启用：
+
+```bash
+python -m pytest <test_path_or_node> -v -s \
+  --alluredir=reports/allure-results \
+  --html=reports/<report_name>.html --self-contained-html
+```
+
+按 Allure 标签筛选执行（用于回归切片）：
+
+```bash
+python -m pytest <test_path> --allure-features="货币管理"
+python -m pytest <test_path> --allure-stories="单笔发放金币"
+python -m pytest <test_path> --allure-severities=blocker,critical
+```
+
+数据驱动（项目内单笔发放类用例统一通过 `--data` 传 `id=...,amount=...`）：
+
+```bash
+python -m pytest Kiti_Operation_backend/script/issue_gold.py --headed -s \
+  --data="id=100019417,amount=1000"
+```
+
+不真实提交（仅做填写验证，避免污染测试环境）：
+
+```powershell
+# Windows PowerShell
+$env:KITI_ANCHOR_JOIN_SUBMIT="0"
+$env:KITI_GAME_WHITE_LIST_SUBMIT="0"
+$env:KITI_AUDIT_SUBMIT="0"
+python -m pytest <test_path> --headed -s
 ```
 
 执行模式建议：
@@ -49,19 +90,121 @@ python -m pytest <test_path_or_node> -v -s --html=reports/<report_name>.html --s
 2. 稳定回归可补充 headless 命令，但涉及登录、验证码、拖拽、弹窗、上传下载或复杂前端交互时优先保留 headed 排查入口。
 3. 仅在验证 SeleniumBase dashboard 行为时追加 `--dashboard`。
 4. 仅在验证重试行为或临时缓解外部环境波动时使用 `--reruns=N`。
+5. **同时收集 `Kiti_Operation_backend/script` 与 `Kiti_Audit_backend/script` 会因 `login_flow.py` 模块名冲突报 `ImportError`**：要么分别跑（推荐），要么显式指定到具体 `test_*.py` 文件，**不要**只给两个父目录。
 
 ## 测试报告
 
-测试执行结束后，应根据本次运行范围生成可查看的 pytest-html 报告。报告规则：
+本仓库默认提供两类报告，按场景选择，必要时同时产出：
 
-1. 在仓库根目录下使用 `reports/` 存放测试报告；目录不存在时先创建。
-2. `<report_name>` 使用测试对象、业务功能或测试范围命名，例如 `checkout_flow.html`。
-3. 报告应尽量使用 `--self-contained-html`，便于单文件分享和归档。
-4. 每条业务 UI 用例应包含结果截图；失败时应自动附加失败现场截图。
-5. 报告应尽量附加当前页面 URL、业务验证上下文、关键数据摘要和可读取的浏览器控制台日志。
-6. 如项目有报告后处理能力，可为截图增加点击放大功能；生成报告后确认相关标记或脚本已写入 HTML。
-7. 测试失败时保留 `latest_logs/`，并在最终回复中说明 HTML 报告路径和失败日志目录。
-8. 测试通过时，在最终回复中说明执行命令、通过结果和报告路径。
+| 报告 | 工具 | 适用场景 | 输出位置 |
+| --- | --- | --- | --- |
+| Allure | `allure-pytest` + `allure-commandline` | 团队共享、业务可读步骤树、历史趋势、flaky 跟踪 | `reports/allure-results/`（原始）→ `reports/allure-report/`（HTML） |
+| pytest-html | `pytest-html` | 本地单文件存档、IM 分享、CI artifact | `reports/<report_name>.html` |
+
+环境要求：
+
+1. Python: `pip install allure-pytest pytest-html`。
+2. 命令行：`npm install -g allure-commandline`（推荐）或 winget/scoop 安装；机器需具备 Java 8+。
+3. `reports/` 目录不存在时先创建；不要把 `reports/allure-results/` 与 `reports/allure-report/` 提交到仓库。
+
+通用规则：
+
+1. `<report_name>` 使用测试对象、业务功能或测试范围命名，例如 `push_send_non_crowd.html`、`reports/allure-results/`。
+2. 每条业务 UI 用例必须包含结果截图；失败时自动附加失败现场截图。
+3. 报告必须附加当前页面 URL、业务验证上下文、关键数据摘要、可读取的浏览器控制台日志。
+4. 测试失败时保留 `latest_logs/`，并在最终回复中说明 Allure / pytest-html 报告路径和失败日志目录。
+5. 测试通过时，在最终回复中说明执行命令、通过结果、Allure 报告打开方式（如 `allure open reports/allure-report`）。
+
+### Allure 业务标签与步骤化要求
+
+1. **统一从 `allure_shim` 导入**：所有业务脚本写 `from allure_shim import allure`，不要直接 `import allure`，也不要在每个文件复制 try/except fallback。`Kiti_Operation_backend/script/allure_shim.py` 与 `Kiti_Audit_backend/script/allure_shim.py` 已经实现 no-op 降级——未装 `allure-pytest` 时业务脚本依旧能 `python xxx.py` 跑通。
+2. 用例类至少标注 `@allure.epic` / `@allure.feature` / `@allure.story` / `@allure.severity`，未显式标注时由 `conftest.py` 按目录与类名补默认值，但**业务类用例应显式覆盖**以保证侧边栏分组准确。命名约定：
+   - `epic` = `"Kiti Operation Backend"` / `"Kiti Audit Backend"`
+   - `feature` = 业务模块（如 `"货币管理"` / `"Push 管理"` / `"主播管理"` / `"游戏管理"` / `"SVIP 积分商城"` / `"举报管理"`）
+   - `story` = 具体动作（如 `"单笔发放金币"` / `"非人群包发送 push"` / `"主播入会"`）
+3. **基类与会被继承的脚本，装饰器必须放在 `test_*` 方法上、不要放在类上**：pytest mark 会顺着继承链下传，类装饰会让子类用例同时挂着「登录 + 业务功能」两组 epic/feature/story，Allure 侧边栏出现重复分类。
+   - 适用对象：`KitiLoginFlowTest`、`KitiAuditLoginFlowTest`、`KitiSendPushNonCrowdTest`（被 crowd 继承）等。
+   - 不被继承的业务类（如 `KitiIssueGoldTest`、`KitiGameWhiteListAddTest`、`KitiAuditReportManagementTest` 等）可以继续用类装饰。
+4. 关键流程使用 `with allure.step("..."):` 包裹，让用例详情显示出可点击的步骤树；步骤名用业务语言，不要写 selector 或函数名。**失败前先采证据再 `self.fail`**：在 step 内若断言不通过，先调用 `_capture_report_screenshot(...)` + `_set_report_context(...)`，再 `self.fail(...)`，确保失败的 step 节点能直接看到截图与上下文。
+5. 测试参数、关键 payload 使用 `allure.attach(json.dumps(..., ensure_ascii=False, indent=2), name=..., attachment_type=allure.attachment_type.JSON)` 附加。
+6. 截图、URL、控制台日志、业务上下文沿用 `self._kiti_report_screenshot` / `self._kiti_report_screenshot_name` / `self._kiti_report_url` / `self._kiti_report_browser_logs` / `self._kiti_report_context` 这五个实例字段，`conftest.py` 会自动同步附加到 Allure 和 pytest-html。**这些字段必须在 driver 还活着时写入**（通常在 `_capture_report_screenshot` 里完成）——`conftest.py` 在 `makereport` 阶段优先读取实例字段，driver 已退出后也能补足附件。
+7. Severity 约定：阻塞主流程或登录 = `BLOCKER`；写真实数据的主路径 = `CRITICAL`；只读校验或边界用例 = `NORMAL`；脏数据清理/兜底 = `MINOR`。
+
+`_capture_report_screenshot` 推荐实现（拷贝即用，已是项目内统一签名）：
+
+```python
+def _capture_report_screenshot(self, name):
+    try:
+        self._kiti_report_screenshot = self.driver.get_screenshot_as_base64()
+    except Exception as exc:
+        print(f"[WARN] 截屏采集失败: {exc!r}")
+    self._kiti_report_screenshot_name = name
+    try:
+        self._kiti_report_url = self.driver.current_url
+    except Exception:
+        pass
+    try:
+        logs = self.driver.get_log("browser")
+        if logs:
+            self._kiti_report_browser_logs = "\n".join(
+                f"[{e.get('level', 'INFO')}] {e.get('message', '')}" for e in logs
+            )
+    except Exception:
+        pass
+```
+
+业务脚本的最小模板：
+
+```python
+import json
+from allure_shim import allure
+from login_flow import KitiLoginFlowTest
+from seleniumbase import BaseCase
+
+BaseCase.main(__name__, __file__)
+KitiLoginFlowTest.__test__ = False
+
+
+class KitiXxxTest(KitiLoginFlowTest):
+    __test__ = True
+    test_login_only = None
+
+    @allure.epic("Kiti Operation Backend")
+    @allure.feature("<业务模块>")
+    @allure.story("<具体动作>")
+    @allure.severity(allure.severity_level.CRITICAL)
+    def test_xxx(self):
+        allure.attach(
+            json.dumps({"key": "value"}, ensure_ascii=False, indent=2),
+            name="测试参数",
+            attachment_type=allure.attachment_type.JSON,
+        )
+        with allure.step("登录并打开 X 页面"):
+            ...
+        with allure.step("执行业务操作"):
+            ...
+        with allure.step("校验结果"):
+            ok = ...
+            if not ok:
+                self._set_report_context(...)
+                self._capture_report_screenshot("X 失败现场")
+                self.fail("...")
+        self._set_report_context(...)
+        self._capture_report_screenshot("X 结果截图")
+```
+
+### pytest-html 兼容要求
+
+1. 应尽量使用 `--self-contained-html`，便于单文件分享和归档。
+2. 项目已通过 `conftest.py` 为截图注入点击放大；生成报告后无需额外操作。
+3. 与 Allure 同源采集，业务用例不需要重复写 attach 代码。
+
+### 失败定位指引（Allure 优先）
+
+1. 打开 Allure 报告 → Categories 看失败聚类。
+2. 进入失败用例 → 步骤树定位到失败步骤 → 看挂载的失败截图、URL、控制台日志。
+3. 仍不清楚时再回到 `latest_logs/` 看原始 HTML/截图。
+4. 怀疑 flaky 时进入 Allure 的 Retries / History 视图对比最近几次结果。
 
 ## 测试设计流程
 
@@ -73,6 +216,32 @@ python -m pytest <test_path_or_node> -v -s --html=reports/<report_name>.html --s
 4. 对会修改数据的操作，优先准备专用测试数据、接口级 reset/cleanup 或可恢复策略；没有 reset 能力时，不要虚构接口，应在报告上下文中明确已验证、跳过和当前数据状态。
 5. 对列表、表格、排序、开关等动态 UI，断言应绑定稳定业务标识，而不是只绑定当前行号或 DOM 顺序。
 6. 每条用例结束前采集可证明结果的页面截图和业务上下文。
+
+## 项目目录约定（Kiti 后台）
+
+```text
+Kiti_Operation_backend/script/      # 运营后台脚本顶层（同时是 import path）
+├── conftest.py                     # pytest-html + Allure 双报告 hooks（已含默认 epic/feature/story 注入）
+├── allure_shim.py                  # 所有脚本统一 from allure_shim import allure
+├── login_flow.py                   # KitiLoginFlowTest 基类 + test_login_only
+├── issue_params.py                 # --data 参数解析 helper
+├── issue_*.py                      # 单笔货币发放（gold / merchant_gold / points / svip_points / game_coin）
+├── test_anchor_join_guild.py       # 主播入会
+├── test_game_white_list.py         # 游戏白名单
+├── test_svip_points_mall_sort.py   # SVIP 积分商城排序
+├── test_send_push_non_crowd.py     # 非人群包 push（基类）
+└── test_send_push_crowd.py         # 人群包 push（继承上面的基类）
+
+Kiti_Operation_backend/test_data/   # 业务附件：cover_tr.png、模板.txt 等
+Kiti_Audit_backend/script/          # 审计后台（结构同上，conftest 与 allure_shim 各保留一份）
+```
+
+新增脚本时强约束：
+
+1. 新文件放在对应 `script/` 目录下，文件名 `test_*.py`（如果希望被 pytest 自动收集）或 `<动作>.py`（仅 `python xxx.py` 跑）。
+2. 顶部必须 `from allure_shim import allure`，并 `from login_flow import KitiXxxLoginFlowTest`（复用登录与验证码识别）。
+3. 子类首行写 `__test__ = True` + `test_login_only = None`，避免 pytest 在子类下重复收集基类的登录用例。
+4. 需要被继承的「中间基类」（如 push 非人群包）也按方法级装饰，不要在类上装饰，避免子类标签叠加（参见前面 Allure 规则第 3 条）。
 
 ## SeleniumBase 编写模式
 
@@ -158,7 +327,9 @@ assert result.matchreport("test_name").skipped
 ## 完成前检查
 
 - 运行本次修改涉及的精确测试或收集命令。
-- 生成本次运行对应的 HTML 测试报告，并确认报告文件已写入 `reports/`。
-- 对业务 UI 测试，确认报告包含截图证据和必要诊断信息。
-- 对涉及真实数据变更的测试，确认报告中有已验证/跳过/影响范围说明。
-- 适用时检查已编辑测试、conftest、Case Plan 或 Skill 文件的 lint。
+- 生成本次运行对应的报告（默认 Allure，必要时附 pytest-html），并确认产物已写入 `reports/`。
+- 对业务 UI 测试，确认 Allure 报告步骤树清晰、关键步骤有截图，业务上下文/URL/控制台日志已挂载。
+- 对涉及真实数据变更的测试，确认 Allure 业务上下文里写明已验证/跳过/影响范围说明。
+- 新增/修改用例后用 `pytest --collect-only -q <path>` 校验可发现；如果改了登录基类或会被继承的脚本，回归至少一个直接子类。
+- 用例的 Allure 标签符合命名约定：每条用例只应有**一组** `epic / feature / story / severity`，不应出现叠加。可通过 `python -m pytest <path> --collect-only -p _verify_allure -q`（临时脚本）或直接看 `allure-results/*.json` 里的 `labels` 字段核对。
+- 适用时检查已编辑测试、`conftest.py`、`allure_shim.py`、Case Plan 或 Skill 文件的 lint。
