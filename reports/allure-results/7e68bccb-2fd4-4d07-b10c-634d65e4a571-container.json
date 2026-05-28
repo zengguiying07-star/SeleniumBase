@@ -1,0 +1,5 @@
+{"uuid": "27452ef4-42ac-4929-9a8a-e8805eda40fb", 
+"children": ["dc7344e7-5e96-4f28-876a-c298f31fa86b"],
+ "befores": [{"name": "_unittest_setUpClass_fixture_KitiSendPushNonCrowdTest", 
+ "status": "passed", "start": 1779950849391, "stop": 1779950849391}], 
+ "afters": [{"name": "_unittest_setUpClass_fixture_KitiSendPushNonCrowdTest::0", "status": "passed", "start": 1779950892574, "stop": 1779950892574}], "start": 1779950849391, "stop": 1779950892574}
