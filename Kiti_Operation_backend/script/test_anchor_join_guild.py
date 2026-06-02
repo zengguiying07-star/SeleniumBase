@@ -15,6 +15,7 @@ import re
 import time
 
 from allure_shim import allure
+from kiti_common.settings import settings
 from login_flow import KitiLoginFlowTest
 from seleniumbase import BaseCase
 
@@ -106,8 +107,8 @@ class KitiAnchorJoinGuildTest(KitiLoginFlowTest):
     __test__ = True
     test_login_only = None
 
-    ANCHOR_LIST_URL = "https://operation-manage.test.4dim.ai/#/anchor/list"
-    LOGIN_URL = "https://operation-manage.test.4dim.ai/#/welcome?disable_sso=true"
+    ANCHOR_LIST_URL = settings.operation_url("/#/anchor/list")
+    LOGIN_URL = settings.operation_login_url()
     SUBMIT_JOIN = os.getenv("KITI_ANCHOR_JOIN_SUBMIT", "1") != "0"
 
     def _is_logged_in_session(self, timeout=6):

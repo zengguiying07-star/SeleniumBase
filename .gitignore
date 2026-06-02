@@ -1,5 +1,7 @@
 # Allure & test reports working artifacts
+allure-results/
 reports/allure-results/
+reports/allure-results-*/
 reports/allure-report/
 reports/*.html
 reports/*.log
@@ -18,6 +20,11 @@ saved_charts/
 saved_presentations/
 saved_html_reports/
 assets/
+
+# Local secrets & runtime caches
+.env
+.env.local
+.cache/
 
 # Editor / OS
 .DS_Store

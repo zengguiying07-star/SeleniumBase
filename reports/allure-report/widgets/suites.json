@@ -1,1 +1,1 @@
-{"total":2,"items":[{"uid":"d9096af46f1c2777343797e00fe7c8c7","name":"Kiti_Operation_backend.script","statistic":{"failed":0,"broken":0,"skipped":0,"passed":1,"unknown":0,"total":1}},{"uid":"7345c10bf919e1a84f77319730de821c","name":"Kiti_Audit_backend.script","statistic":{"failed":0,"broken":0,"skipped":0,"passed":1,"unknown":0,"total":1}}]}
+{"total":1,"items":[{"uid":"d9096af46f1c2777343797e00fe7c8c7","name":"Kiti_Operation_backend.script","statistic":{"failed":0,"broken":0,"skipped":0,"passed":2,"unknown":0,"total":2}}]}

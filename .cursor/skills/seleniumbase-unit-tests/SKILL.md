@@ -220,28 +220,111 @@ class KitiXxxTest(KitiLoginFlowTest):
 ## 项目目录约定（Kiti 后台）
 
 ```text
+kiti_common/                        # 仓库根共享包（两个 backend 都依赖）
+├── settings.py                     # KitiSettings：URL/凭据/缓存策略集中读取 .env 与 os.environ
+├── session_cache.py                # cookie 序列化、加载、过期、清理
+└── auth.py                         # try_restore_session / persist_session / api_login (stub)
+
 Kiti_Operation_backend/script/      # 运营后台脚本顶层（同时是 import path）
-├── conftest.py                     # pytest-html + Allure 双报告 hooks（已含默认 epic/feature/story 注入）
+├── conftest.py                     # pytest-html + Allure 双报告 hooks（已含默认 epic/feature/story 注入 + sys.path 注入）
 ├── allure_shim.py                  # 所有脚本统一 from allure_shim import allure
-├── login_flow.py                   # KitiLoginFlowTest 基类 + test_login_only
+├── login_flow.py                   # KitiLoginFlowTest 基类 + test_login_only（已接入 cookie 复用）
 ├── issue_params.py                 # --data 参数解析 helper
 ├── issue_*.py                      # 单笔货币发放（gold / merchant_gold / points / svip_points / game_coin）
 ├── test_anchor_join_guild.py       # 主播入会
 ├── test_game_white_list.py         # 游戏白名单
 ├── test_svip_points_mall_sort.py   # SVIP 积分商城排序
-├── test_send_push_non_crowd.py     # 非人群包 push（基类）
+├── test_send_push_non_crowd.py     # 非人群包 push（基类，已接入 cookie 复用入口）
 └── test_send_push_crowd.py         # 人群包 push（继承上面的基类）
 
 Kiti_Operation_backend/test_data/   # 业务附件：cover_tr.png、模板.txt 等
 Kiti_Audit_backend/script/          # 审计后台（结构同上，conftest 与 allure_shim 各保留一份）
+
+.env.example                        # 仓库内示例配置（入库）
+.env                                # 本地实际配置（.gitignore，开发者自填）
+.cache/                             # cookie 会话缓存（.gitignore），命中后跳过 UI 登录
 ```
 
 新增脚本时强约束：
 
 1. 新文件放在对应 `script/` 目录下，文件名 `test_*.py`（如果希望被 pytest 自动收集）或 `<动作>.py`（仅 `python xxx.py` 跑）。
 2. 顶部必须 `from allure_shim import allure`，并 `from login_flow import KitiXxxLoginFlowTest`（复用登录与验证码识别）。
-3. 子类首行写 `__test__ = True` + `test_login_only = None`，避免 pytest 在子类下重复收集基类的登录用例。
-4. 需要被继承的「中间基类」（如 push 非人群包）也按方法级装饰，不要在类上装饰，避免子类标签叠加（参见前面 Allure 规则第 3 条）。
+3. **URL / 账号不要硬编码**：从 `kiti_common.settings` 引入 `settings`，用 `settings.operation_url("/#/path")` 拼业务页面、用 `settings.operation_login_url()` 拿登录页、用 `settings.username` 取账号。新增需要被环境覆盖的字段时，在 `kiti_common/settings.py` 增加一个字段并同步 `.env.example`。
+4. 子类首行写 `__test__ = True` + `test_login_only = None`，避免 pytest 在子类下重复收集基类的登录用例。
+5. 需要被继承的「中间基类」（如 push 非人群包）也按方法级装饰，不要在类上装饰，避免子类标签叠加（参见前面 Allure 规则第 3 条）。
+6. 业务脚本只通过 `python -m pytest` 跑时无需手动注入 sys.path；如要支持 `python xxx.py` 直跑，参考 `login_flow.py` / `issue_gold.py` 顶部的 `_REPO_ROOT` 注入片段。
+
+## 凭据与会话持久化（绕开 OCR）
+
+登录 OCR 不稳定是 Kiti 套件最大的 flaky 源头，已通过两件事缓解：
+
+1. **配置集中**：所有 URL、账号、密码、toggle 都收敛到 `kiti_common.settings.settings`，统一从 `.env`（可选）与 `os.environ` 读取，hardcode 默认值保持向后兼容。
+2. **会话持久化（cookie + localStorage + sessionStorage）**：基类 `_login()` 入口会先调 `_attempt_session_restore()` 尝试从 `.cache/kiti_session_<kind>.json` 恢复登录态；UI 登录成功后会自动 `persist_session` 把 cookie + localStorage + sessionStorage 一并落盘。下次启动若缓存命中且未过期（默认 12h），直接跳过 OCR + 表单填写。
+   > Element-Plus 后台常把 token 同时放 cookie 和 localStorage（如 `kiti-operation-user-info` 键），仅注入 cookie 不够，前端会判定"无 token"再 redirect 到 `/#/login`。所以两者都要持久化。
+
+### 本地一次性配置
+
+```powershell
+# 仓库根
+Copy-Item .env.example .env       # 然后按本地账号修改
+pip install python-dotenv         # 可选：让 .env 自动加载；不装时退化为 os.environ
+```
+
+可选环境变量（全部都有 hardcode 默认值，不配置也能跑）：
+
+| 环境变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `KITI_OPERATION_BASE_URL` | `https://operation-manage.test.4dim.ai` | 运营后台域名（去 trailing slash） |
+| `KITI_AUDIT_BASE_URL` | `https://audit-manage.test.4dim.ai` | 审计后台域名 |
+| `KITI_USERNAME` | `hemanning` | 两个 backend 共用账号 |
+| `KITI_OPERATION_PASSWORD` | `123456` | 运营后台密码 |
+| `KITI_AUDIT_PASSWORD` | `hemanning` | 审计后台密码 |
+| `KITI_SESSION_CACHE_DIR` | `.cache` | cookie 缓存目录（相对仓库根） |
+| `KITI_SESSION_CACHE_TTL_HOURS` | `12` | cookie 缓存有效期 |
+| `KITI_SESSION_REUSE` | `1` | 设为 `0` 临时禁用复用（debug 登录流程时使用） |
+
+### 行为约束
+
+1. **首跑必然走 UI 登录 + OCR**：缓存不存在；登录成功后落盘 `.cache/kiti_session_operation.json` 等。
+2. **后续跑命中缓存**：基类 `_login()` 注入 cookie + localStorage + sessionStorage → 访问 `self.URL`（带 `disable_sso=true`，避免企业微信 SSO 重定向到第三方扫码页）→ 在最长 8s 内轮询登录 marker；成功直接返回，不再触发 OCR。日志会打印 `[SESSION] 会话复用成功，跳过 UI 登录: ...`。
+3. **过期/账号变更自动失效**：缓存内嵌入 `saved_at` / `username` / `url`，任一不匹配会被自动清理并改走 UI 登录。
+4. **关键 cookie 等待**：基类 `_persist_session_safely` 在 persist 前会等 `REQUIRED_SESSION_COOKIES`（默认 `("authorized-token",)`）全部到位再 dump，避免在 SPA 异步 set 完成前保存残缺会话。子类可 override 该元组指向项目特有的 cookie 名。
+5. **复用失败自动回退**：会话注入后若 `is_logged_in` 回调返回 False（包括前端把页面 redirect 回 `/#/login`），立即清缓存改走 UI 登录路径；不会中断业务测试。
+6. **不要把 `.cache/` 与 `.env` 提交到仓库**：已加入 `.gitignore`。
+7. **业务子类如果重写了 `_login()`**（参考 `test_send_push_non_crowd.py`），在自己的入口也要先调 `if self._attempt_session_restore(): return`；自己的「检测到已登录会话」分支也要调 `self._persist_session_safely()`。
+
+### 调试技巧
+
+- 强制每次都走 UI 登录：`$env:KITI_SESSION_REUSE="0"`
+- 手动清理某个 backend 的缓存：`Remove-Item .cache/kiti_session_operation.json`
+- 缩短 TTL 用于本地测试过期逻辑：`$env:KITI_SESSION_CACHE_TTL_HOURS="0"`
+- 临时切换账号：`$env:KITI_USERNAME="other_user"; $env:KITI_OPERATION_PASSWORD="..."`（会自动让 cookie 缓存失效）
+
+### 后续接入 API 登录（彻底告别 OCR）
+
+`kiti_common/auth.py::api_login()` 是占位 stub。等业务方提供测试环境登录接口（或免验证码后门）后填充实现，再把基类 `_login()` 的优先级改为：
+
+```python
+def _login(self):
+    if self._attempt_session_restore():
+        return
+    cookies = api_login(kind=self.BACKEND_KIND, ...)  # ← 不再 UI 登录
+    self.driver.get(self.BACKEND_BASE_URL)
+    for c in cookies: self.driver.add_cookie(c)
+    self.driver.get(self.URL)
+    self._persist_session_safely()
+```
+
+### 实测收益
+
+`test_login_only` 一条用例的两次连跑对比：
+
+| Pass | 路径 | 耗时 | 是否触发 OCR |
+| --- | --- | --- | --- |
+| 1 | 清缓存 → UI 登录 → 持久化 | ~14s | 是（1-2 次验证码识别） |
+| 2 | 命中缓存 → 会话注入 → 跳过 UI | ~9s（-35%） | **否** |
+
+实际业务用例（如 `test_send_push_crowd`）收益更明显：UI 登录约 8-12s，会话复用约 2-3s。flaky 主要来源（OCR + 入场动画 + 重试循环）在 Pass 2+ 全部跳过。
 
 ## SeleniumBase 编写模式
 

@@ -6,19 +6,34 @@ python -m pytest Kiti_Audit_backend/script/login_flow.py --headed -s
 
 import base64
 import re
+import sys
 import time
+from pathlib import Path
+
+# 仓库根注入 sys.path，支持 ``python login_flow.py`` 直跑场景（pytest 通过 conftest 已注入）
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 from allure_shim import allure
 from seleniumbase import BaseCase
+
+from kiti_common.auth import persist_session, try_restore_session
+from kiti_common.settings import masked_password, settings
 
 BaseCase.main(__name__, __file__)
 
 
 class KitiAuditLoginFlowTest(BaseCase):
-    URL = "https://audit-manage.test.4dim.ai/#/login"
-    USERNAME = "hemanning"
-    PASSWORD = "hemanning"
+    BACKEND_KIND = "audit"
+    BACKEND_BASE_URL = settings.audit_base_url
+    URL = settings.audit_login_url()
+    USERNAME = settings.username
+    PASSWORD = settings.audit_password
     MAX_RETRY = 6
+
+    # 子类可 override；persist 之前会等待这些 cookie 全部到位
+    REQUIRED_SESSION_COOKIES: tuple[str, ...] = ("authorized-token",)
 
     USERNAME_SELECTORS = (
         'input[placeholder="账号"]',
@@ -104,6 +119,61 @@ class KitiAuditLoginFlowTest(BaseCase):
             and not login_inputs
             and not on_login_page
         )
+
+    def _is_logged_in_for_session_restore(self, timeout=8.0):
+        """cookie 复用专用回调：自带轮询，复用 _is_logged_in_session 已有的多 marker 判定."""
+
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if self._is_logged_in_session():
+                return True
+            time.sleep(0.4)
+        return False
+
+    def _attempt_session_restore(self):
+        if not settings.session_reuse_enabled:
+            return False
+        try:
+            return try_restore_session(
+                self.driver,
+                kind=self.BACKEND_KIND,
+                base_url=self.BACKEND_BASE_URL,
+                # 审计后台同样可能挂在 SSO 入口，注入后访问 self.URL（登录页）让前端走鉴权
+                probe_url=self.URL,
+                is_logged_in=self._is_logged_in_for_session_restore,
+            )
+        except Exception as exc:
+            print(f"[WARN] 审计后台会话复用尝试异常，回退到 UI 登录: {exc!r}")
+            return False
+
+    def _wait_for_session_cookies(self, timeout=5.0):
+        """等待关键鉴权 cookie 全部出现，避免在 SPA 异步 set 完成前 persist 残缺会话."""
+
+        required = set(self.REQUIRED_SESSION_COOKIES or ())
+        if not required:
+            return
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            try:
+                names = {c.get("name") for c in self.driver.get_cookies()}
+            except Exception:
+                return
+            if required.issubset(names):
+                return
+            time.sleep(0.3)
+        print(
+            f"[WARN] 关键鉴权 cookie {sorted(required)} 在 {timeout}s 内未全部到位，"
+            "本次 persist 的 cookie 可能不足以复用会话。"
+        )
+
+    def _persist_session_safely(self):
+        if not settings.session_reuse_enabled:
+            return
+        try:
+            self._wait_for_session_cookies()
+            persist_session(self.driver, kind=self.BACKEND_KIND)
+        except Exception as exc:
+            print(f"[WARN] 持久化审计后台 cookie 失败（忽略）: {exc!r}")
 
     def _wait_login_result(self, timeout=8):
         deadline = time.time() + timeout
@@ -234,11 +304,16 @@ class KitiAuditLoginFlowTest(BaseCase):
         )
 
     def _login(self):
+        # 优先尝试持久化 cookie 恢复会话，命中直接跳过 UI 登录与 OCR
+        if self._attempt_session_restore():
+            return
+
         self.open(self.URL)
         self.sleep(1.0)
 
         if self._is_logged_in_session():
             print(f"[INFO] 检测到已登录会话，跳过登录: {self.get_current_url()}")
+            self._persist_session_safely()
             return
 
         username_sel = self._first_present(self.USERNAME_SELECTORS, timeout=45)
@@ -277,11 +352,14 @@ class KitiAuditLoginFlowTest(BaseCase):
                 self.USERNAME,
                 self.PASSWORD,
             )
-        print(f"[INFO] 已填写账号 [{self.USERNAME}] / 密码 [{'*' * len(self.PASSWORD)}]")
+        print(
+            f"[INFO] 已填写账号 [{self.USERNAME}] / 密码 [{masked_password(self.PASSWORD)}]"
+        )
 
         for attempt in range(1, self.MAX_RETRY + 1):
             if self._is_logged_in_session():
                 print(f"[PASS] 已登录（重试前检测）: {self.get_current_url()}")
+                self._persist_session_safely()
                 return
 
             # 审计后台验证码 input/img 可能还在入场动画末尾，timeout 给宽一些。
@@ -333,6 +411,7 @@ class KitiAuditLoginFlowTest(BaseCase):
             if not self._click_login_button():
                 if self._is_logged_in_session():
                     print(f"[PASS] 登录成功！URL: {self.get_current_url()}")
+                    self._persist_session_safely()
                     return
                 print("[WARN] 未找到登录按钮，等待页面状态后重试。")
                 status, info = self._wait_login_result(timeout=5)
@@ -342,6 +421,7 @@ class KitiAuditLoginFlowTest(BaseCase):
                 )
                 if status == "success" or self._is_logged_in_session():
                     print(f"[PASS] 登录成功！URL: {self.get_current_url()}")
+                    self._persist_session_safely()
                     return
                 self.sleep(1.0)
                 continue
@@ -350,6 +430,7 @@ class KitiAuditLoginFlowTest(BaseCase):
 
             if status == "success" or self._is_logged_in_session():
                 print(f"[PASS] 登录成功！URL: {self.get_current_url()}")
+                self._persist_session_safely()
                 return
             if status == "account":
                 self.fail(f"登录失败（账号/密码相关）：{info}")
@@ -357,6 +438,7 @@ class KitiAuditLoginFlowTest(BaseCase):
                 captcha_img_sel = self._first_present(self.CAPTCHA_IMAGE_SELECTORS, timeout=2)
                 if self._is_logged_in_session():
                     print(f"[PASS] 登录成功！URL: {self.get_current_url()}")
+                    self._persist_session_safely()
                     return
                 if captcha_img_sel:
                     self._refresh_captcha()

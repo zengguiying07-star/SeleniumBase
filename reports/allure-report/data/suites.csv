@@ -1,3 +1,3 @@
 "DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
-"","43178","test_send_push_non_crowd","Kiti_Operation_backend.script","2026-05-28","passed","2026-05-28","KitiSendPushNonCrowdTest","test_send_push_non_crowd","",""
-"","154603","test_report_management_filters_and_audit","Kiti_Audit_backend.script","2026-05-28","passed","2026-05-28","KitiAuditReportManagementTest","test_report_management","",""
+"","111756","test_svip_points_mall_sort","Kiti_Operation_backend.script","2026-05-29","passed","2026-05-29","KitiSvipPointsMallSortTest","test_svip_points_mall_sort","",""
+"","24050","test_send_push_crowd","Kiti_Operation_backend.script","2026-05-29","passed","2026-05-29","KitiSendPushCrowdTest","test_send_push_crowd","",""

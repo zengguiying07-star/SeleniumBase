@@ -9,7 +9,13 @@ Allure 相关分支自动跳过，pytest-html 行为完全不变。
 """
 
 import base64
+import sys
 from pathlib import Path
+
+# 把仓库根插入 sys.path，使业务脚本可以 ``from kiti_common.settings import settings``。
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 import pytest
 from pytest_html import extras

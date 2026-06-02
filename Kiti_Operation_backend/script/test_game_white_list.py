@@ -15,6 +15,7 @@ import re
 import time
 
 from allure_shim import allure
+from kiti_common.settings import settings
 from login_flow import KitiLoginFlowTest
 from seleniumbase import BaseCase
 
@@ -80,11 +81,8 @@ class KitiGameWhiteListAddTest(KitiLoginFlowTest):
     __test__ = True
     test_login_only = None
 
-    WHITE_LIST_URL = (
-        "https://operation-manage.test.4dim.ai/"
-        "#/game/game-white-list"
-    )
-    LOGIN_URL = "https://operation-manage.test.4dim.ai/#/welcome?disable_sso=true"
+    WHITE_LIST_URL = settings.operation_url("/#/game/game-white-list")
+    LOGIN_URL = settings.operation_login_url()
     SUBMIT_ADD = os.getenv("KITI_GAME_WHITE_LIST_SUBMIT", "1") != "0"
     _DIALOG_SELECTOR = 'div[role="dialog"], .el-dialog'
 

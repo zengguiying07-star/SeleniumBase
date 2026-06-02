@@ -1,7 +1,0 @@
-页面: 审核后台 / 举报管理
-当前 URL: https://audit-manage.test.4dim.ai/#/audit/report
-筛选验证: 初始样本 + 下拉检查 + 单项有效值 + 无结果值 + 状态轮询 + 发布时间有效/未来/单边 + 组合筛选/修改/重置
-初始筛选样本: {'row_count': 20, 'report_type': '举报直播间', 'report_content': 'Political sensitivity', 'report_target': 'RU- test的直播间', 'audit_status': '待处理', 'publish_time': ''}
-审核处理模式: 实际提交
-审核处理结果: 已通过: submitted; 已拒绝: submitted
-当前可见行数: 20

@@ -7,6 +7,7 @@ python -m pytest Kiti_Operation_backend/test_svip_points_mall_sort.py --headed -
 import time
 
 from allure_shim import allure
+from kiti_common.settings import settings
 from login_flow import KitiLoginFlowTest
 from seleniumbase import BaseCase
 from selenium.webdriver.common.action_chains import ActionChains
@@ -23,11 +24,8 @@ class KitiSvipPointsMallSortTest(KitiLoginFlowTest):
     __test__ = True
     test_login_only = None
 
-    MALL_URL = (
-        "https://operation-manage.test.4dim.ai/"
-        "#/svip-point-mall"
-    )
-    LOGIN_URL = "https://operation-manage.test.4dim.ai/#/login"
+    MALL_URL = settings.operation_url("/#/svip-point-mall")
+    LOGIN_URL = settings.operation_url("/#/login")
     _DIALOG_SELECTOR = 'div[role="dialog"]'
 
     def _is_logged_in_session(self, timeout=6):
@@ -57,6 +55,7 @@ class KitiSvipPointsMallSortTest(KitiLoginFlowTest):
                     self.sleep(1.0)
                     if self._is_logged_in_session(timeout=5):
                         print(f"[INFO] 检测到已登录会话，跳过登录: {self.get_current_url()}")
+                        self._wait_for_sidebar_menu_ready(timeout=12.0)
                         return
                     if self.is_element_present('input[placeholder="账号"]'):
                         break
@@ -67,6 +66,7 @@ class KitiSvipPointsMallSortTest(KitiLoginFlowTest):
             except Exception as exc:
                 if self._is_logged_in_session(timeout=3):
                     print(f"[INFO] 登录重试后检测到已登录会话: {self.get_current_url()}")
+                    self._wait_for_sidebar_menu_ready(timeout=12.0)
                     return
                 last_error = exc
                 print(f"[WARN] 登录流程第 {attempt} 次失败，准备重试: {exc!r}")
@@ -139,6 +139,9 @@ class KitiSvipPointsMallSortTest(KitiLoginFlowTest):
         )
 
     def _open_svip_points_mall(self):
+        self._wait_for_sidebar_menu_ready(timeout=12.0)
+        self._ensure_sidebar_expanded()
+
         for text in ("用户管理", "SVIP 管理"):
             self._click_sidebar_text(text, timeout=4)
             self.sleep(0.6)

@@ -19,6 +19,7 @@ import time
 from pathlib import Path
 
 from allure_shim import allure
+from kiti_common.settings import settings
 from login_flow import KitiLoginFlowTest
 from selenium.webdriver.common.action_chains import ActionChains
 from seleniumbase import BaseCase
@@ -120,8 +121,8 @@ class KitiSendPushNonCrowdTest(KitiLoginFlowTest):
     __test__ = True
     test_login_only = None
 
-    PUSH_LIST_URL = "https://operation-manage.test.4dim.ai/#/activity-config/push-list"
-    LOGIN_URL = "https://operation-manage.test.4dim.ai/#/welcome?disable_sso=true"
+    PUSH_LIST_URL = settings.operation_url("/#/activity-config/push-list")
+    LOGIN_URL = settings.operation_login_url()
     SUBMIT_PUSH = os.getenv("KITI_PUSH_SEND_SUBMIT", "1") != "0"
 
     def _is_logged_in_session(self, timeout=6):
@@ -140,6 +141,10 @@ class KitiSendPushNonCrowdTest(KitiLoginFlowTest):
         return False
 
     def _login(self):
+        # 优先尝试持久化 cookie 复用，命中直接跳过 UI + probe URL 双重等待
+        if self._attempt_session_restore():
+            return
+
         last_error = None
         original_url = self.URL
         for attempt, login_url in enumerate((original_url, self.LOGIN_URL, original_url), start=1):
@@ -150,6 +155,7 @@ class KitiSendPushNonCrowdTest(KitiLoginFlowTest):
                     self.sleep(1.0)
                     if self._is_logged_in_session(timeout=5):
                         print(f"[INFO] 检测到已登录会话，跳过登录: {self.get_current_url()}")
+                        self._persist_session_safely()
                         return
                     if self.is_element_present('input[placeholder="账号"]'):
                         break
@@ -160,6 +166,7 @@ class KitiSendPushNonCrowdTest(KitiLoginFlowTest):
             except Exception as exc:
                 if self._is_logged_in_session(timeout=3):
                     print(f"[INFO] 登录重试后检测到已登录会话: {self.get_current_url()}")
+                    self._persist_session_safely()
                     return
                 last_error = exc
                 print(f"[WARN] 登录流程第 {attempt} 次失败，准备重试: {exc!r}")

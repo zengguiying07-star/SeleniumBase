@@ -1,1 +1,1 @@
-{"total":2,"items":[{"uid":"e0a49f4365184d63e861d88a4847253d","name":"Kiti Operation Backend","statistic":{"failed":0,"broken":0,"skipped":0,"passed":1,"unknown":0,"total":1}},{"uid":"21df59b162369a74021c34474a8b5afc","name":"Kiti Audit Backend","statistic":{"failed":0,"broken":0,"skipped":0,"passed":1,"unknown":0,"total":1}}]}
+{"total":1,"items":[{"uid":"e0a49f4365184d63e861d88a4847253d","name":"Kiti Operation Backend","statistic":{"failed":0,"broken":0,"skipped":0,"passed":2,"unknown":0,"total":2}}]}
